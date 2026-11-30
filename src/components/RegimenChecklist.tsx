@@ -27,10 +27,10 @@ export function RegimenChecklist({ date }: { date: ISODate }) {
 
   const slot = (which: 'am' | 'pm') =>
     rows
-      .filter((r) => (which === 'am' ? r.am ?? (!r.pm ? r.item.doseOverride ?? 'as directed' : null) : r.pm))
+      .filter((r) => (which === 'am' ? (r.am ?? (!r.pm ? (r.item.doseOverride ?? 'as directed') : null)) : r.pm))
       .map((r) => {
         const key = `${r.supplement.id}:${which}`;
-        const amount = which === 'am' ? r.am ?? r.item.doseOverride ?? 'as directed' : r.pm!;
+        const amount = which === 'am' ? (r.am ?? r.item.doseOverride ?? 'as directed') : r.pm!;
         const weekInfo = r.supplement.titration.length && !r.item.doseOverride ? ` · week ${r.week}${r.atTarget ? ' (target)' : ''}` : '';
         return (
           <Check

@@ -53,7 +53,7 @@ export function nutrientRows(totals: NutrientMap, age: AgeGroup, includeEmpty = 
 }
 
 export function fmtAmount(v: number, unitId?: string): string {
-  const unit = unitId ? NUTRIENT_BY_ID[unitId]?.unit ?? '' : '';
+  const unit = unitId ? (NUTRIENT_BY_ID[unitId]?.unit ?? '') : '';
   const n = v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed(1) : v.toFixed(2).replace(/\.?0+$/, '');
   return unit ? `${n} ${unit}` : n;
 }

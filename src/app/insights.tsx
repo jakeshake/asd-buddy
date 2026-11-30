@@ -21,7 +21,10 @@ export default function Insights() {
   const summary = summarizeStools(stools);
   const triggers = findTriggers(intake, stools);
   const suspects = triggers.filter((t) => t.lift > 0.1).slice(0, 6);
-  const fine = triggers.filter((t) => t.lift <= 0).slice(-4).reverse();
+  const fine = triggers
+    .filter((t) => t.lift <= 0)
+    .slice(-4)
+    .reverse();
 
   // protocol ON vs OFF
   const run = s.runs.find((r) => r.id === s.activeRunId) ?? s.runs[0];
@@ -47,7 +50,15 @@ export default function Insights() {
 
   return (
     <Screen>
-      <Segmented value={days} onChange={setDays} options={[{ value: 14, label: '14 days' }, { value: 30, label: '30 days' }, { value: 90, label: '90 days' }]} />
+      <Segmented
+        value={days}
+        onChange={setDays}
+        options={[
+          { value: 14, label: '14 days' },
+          { value: 30, label: '30 days' },
+          { value: 90, label: '90 days' },
+        ]}
+      />
       <Card>
         <Row gap={3}>
           <Stat label="Stools" value={String(summary.count)} sub={`${(summary.count / days).toFixed(1)} / day`} />
@@ -59,11 +70,17 @@ export default function Insights() {
       <Card>
         <H2>Possible triggers</H2>
         <P sub small>
-          Stools 6–48 hours after each logged food or supplement, compared with all other stools. Needs at least 3 exposures. These
-          are patterns to discuss, not proof — many things change at once.
+          Stools 6–48 hours after each logged food or supplement, compared with all other stools. Needs at least 3 exposures. These are
+          patterns to discuss, not proof — many things change at once.
         </P>
         {suspects.length === 0 ? (
-          <Empty text={stools.length < 6 ? 'Keep logging stools and food — patterns appear after a couple of weeks.' : 'Nothing stands out right now.'} />
+          <Empty
+            text={
+              stools.length < 6
+                ? 'Keep logging stools and food — patterns appear after a couple of weeks.'
+                : 'Nothing stands out right now.'
+            }
+          />
         ) : (
           suspects.map((t) => (
             <View key={t.item} style={{ gap: 4, marginBottom: 6 }}>
@@ -89,16 +106,28 @@ export default function Insights() {
         <Card>
           <H2>Pulse ON vs OFF days</H2>
           <Row gap={3}>
-            <Stat label="ON days" value={onOff.on.avgBristol?.toFixed(1) ?? '—'} sub={`${onOff.on.count} stools · ${pct(onOff.on.offRate)} off`} />
-            <Stat label="OFF days" value={onOff.off.avgBristol?.toFixed(1) ?? '—'} sub={`${onOff.off.count} stools · ${pct(onOff.off.offRate)} off`} />
+            <Stat
+              label="ON days"
+              value={onOff.on.avgBristol?.toFixed(1) ?? '—'}
+              sub={`${onOff.on.count} stools · ${pct(onOff.on.offRate)} off`}
+            />
+            <Stat
+              label="OFF days"
+              value={onOff.off.avgBristol?.toFixed(1) ?? '—'}
+              sub={`${onOff.off.count} stools · ${pct(onOff.off.offRate)} off`}
+            />
           </Row>
-          <P sub small>Average Bristol type. Looser stools on ON days can be antimicrobial or die-off related — note it for your clinician.</P>
+          <P sub small>
+            Average Bristol type. Looser stools on ON days can be antimicrobial or die-off related — note it for your clinician.
+          </P>
         </Card>
       )}
 
       <Card>
         <H2>Before vs after starting a supplement</H2>
-        <P sub small>2 weeks before vs 2 weeks after each start date (last 4 months).</P>
+        <P sub small>
+          2 weeks before vs 2 weeks after each start date (last 4 months).
+        </P>
         {starts.length === 0 ? (
           <Empty text="Not enough data around any start date yet." />
         ) : (

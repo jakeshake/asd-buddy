@@ -22,7 +22,9 @@ export default function ProtocolTab() {
         {s.templates.map((t) => (
           <Card key={t.id}>
             <H2>{t.name}</H2>
-            <P sub small>{t.description}</P>
+            <P sub small>
+              {t.description}
+            </P>
             <Button title="Set up" onPress={() => router.push({ pathname: '/protocol/setup', params: { templateId: t.id } })} />
           </Card>
         ))}
@@ -35,7 +37,15 @@ export default function ProtocolTab() {
                   {s.templates.find((t) => t.id === r.templateId)?.shortName} · started {formatDay(r.startDate, false)}
                   {r.endedOn ? ` · ended ${formatDay(r.endedOn, false)}` : ''}
                 </P>
-                <Button small kind="ghost" title="Resume" onPress={() => { s.updateRun(r.id, { endedOn: undefined }); useStore.setState({ activeRunId: r.id }); }} />
+                <Button
+                  small
+                  kind="ghost"
+                  title="Resume"
+                  onPress={() => {
+                    s.updateRun(r.id, { endedOn: undefined });
+                    useStore.setState({ activeRunId: r.id });
+                  }}
+                />
               </Row>
             ))}
           </Card>
@@ -56,7 +66,7 @@ export default function ProtocolTab() {
     on: st.mode === 'pulse' ? st.isOn : st.mode === 'continuous' ? true : null,
     today: d === date,
   }));
-  const currentWeek = Math.max(0, Math.min(Math.ceil((dayStatus(template, run, today).day) / 7), totalDays(template) / 7));
+  const currentWeek = Math.max(0, Math.min(Math.ceil(dayStatus(template, run, today).day / 7), totalDays(template) / 7));
   const nextMilestone = template.milestones.find((m) => m.week >= currentWeek);
 
   const toggleReminders = async (on: boolean) => {
@@ -77,10 +87,11 @@ export default function ProtocolTab() {
 
   const setOverride = (v: 'on' | 'off') => {
     s.setOverride(run.id, date, v === (status.scheduledOn ? 'on' : 'off') ? null : v);
-    if (run.remindersEnabled) setTimeout(() => {
-      const fresh = activeRun(useStore.getState());
-      if (fresh) scheduleProtocolReminders(fresh.template, fresh.run, s.profile.name).catch(() => {});
-    }, 0);
+    if (run.remindersEnabled)
+      setTimeout(() => {
+        const fresh = activeRun(useStore.getState());
+        if (fresh) scheduleProtocolReminders(fresh.template, fresh.run, s.profile.name).catch(() => {});
+      }, 0);
   };
 
   return (
@@ -93,9 +104,7 @@ export default function ProtocolTab() {
               {formatDay(run.startDate, false)} → {formatDay(endDate(template, run), false)}
             </P>
           </View>
-          {status.mode === 'pulse' || status.mode === 'continuous' ? (
-            <Pill text={`Week ${status.week} · ${status.phase?.label}`} />
-          ) : null}
+          {status.mode === 'pulse' || status.mode === 'continuous' ? <Pill text={`Week ${status.week} · ${status.phase?.label}`} /> : null}
         </Row>
         <Progress pct={(Math.min(Math.max(dayStatus(template, run, today).day, 0), totalDays(template)) / totalDays(template)) * 100} />
         <Row gap={3}>
@@ -108,7 +117,9 @@ export default function ProtocolTab() {
             <Text style={{ fontWeight: '700', color: colors.ink }}>
               Week {nextMilestone.week}: {nextMilestone.title}
             </Text>
-            <P small sub>{nextMilestone.detail}</P>
+            <P small sub>
+              {nextMilestone.detail}
+            </P>
           </View>
         )}
       </Card>
@@ -118,7 +129,11 @@ export default function ProtocolTab() {
           <Button small kind="ghost" title="‹ Prev" onPress={() => setDate(addDays(date, -1))} />
           <View style={{ alignItems: 'center' }}>
             <Text style={{ fontWeight: '700', color: colors.ink }}>{date === today ? 'Today' : formatDay(date)}</Text>
-            {date !== today && <Text onPress={() => setDate(today)} style={{ color: colors.primary, fontSize: 12 }}>Back to today</Text>}
+            {date !== today && (
+              <Text onPress={() => setDate(today)} style={{ color: colors.primary, fontSize: 12 }}>
+                Back to today
+              </Text>
+            )}
           </View>
           <Button small kind="ghost" title="Next ›" onPress={() => setDate(addDays(date, 1))} />
         </Row>
@@ -130,7 +145,9 @@ export default function ProtocolTab() {
             <Text style={{ fontWeight: '700', color: colors.ink }}>
               Phase {status.phase.label}: {status.phase.name}
             </Text>
-            <P sub small>{status.phase.summary}</P>
+            <P sub small>
+              {status.phase.summary}
+            </P>
           </>
         )}
         {status.mode === 'pulse' && (
@@ -154,7 +171,9 @@ export default function ProtocolTab() {
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
             <H2>Dose reminders</H2>
-            <P sub small>A notification at each dose time, following the ON/OFF schedule.</P>
+            <P sub small>
+              A notification at each dose time, following the ON/OFF schedule.
+            </P>
           </View>
           <Switch value={run.remindersEnabled} onValueChange={toggleReminders} trackColor={{ true: colors.primary }} />
         </Row>

@@ -9,8 +9,20 @@ import { useStore } from '../../store';
 import { colors } from '../../theme';
 
 type Kind = 'sleep' | 'vitals' | 'bowel' | 'checkIns' | 'intake';
-const TITLES: Record<Kind, string> = { sleep: 'Sleep history', vitals: 'Vitals history', bowel: 'Bowel history', checkIns: 'Check-ins', intake: 'Food & smoothies' };
-const EDIT: Record<Kind, string> = { sleep: '/log/sleep', vitals: '/log/vitals', bowel: '/log/bowel', checkIns: '/log/checkin', intake: '/log/food' };
+const TITLES: Record<Kind, string> = {
+  sleep: 'Sleep history',
+  vitals: 'Vitals history',
+  bowel: 'Bowel history',
+  checkIns: 'Check-ins',
+  intake: 'Food & smoothies',
+};
+const EDIT: Record<Kind, string> = {
+  sleep: '/log/sleep',
+  vitals: '/log/vitals',
+  bowel: '/log/bowel',
+  checkIns: '/log/checkin',
+  intake: '/log/food',
+};
 
 interface RowData {
   id: string;
@@ -41,18 +53,37 @@ export default function History() {
         id: x.id,
         sortKey: x.ts,
         title: `${formatDay(toISODate(new Date(x.ts)))} ${formatClock(x.ts)}`,
-        sub: [x.weightLb && `${x.weightLb} lb`, x.heightIn && `${x.heightIn} in`, x.tempF && `${x.tempF} °F`, x.heartRate && `${x.heartRate} bpm`, x.spo2 && `SpO₂ ${x.spo2}%`, x.notes]
+        sub: [
+          x.systolic &&
+            x.diastolic &&
+            `BP ${x.systolic}/${x.diastolic}${x.compliance && x.compliance !== 'full' ? ` (${x.compliance === 'partial' ? 'wiggly' : 'upset'})` : ''}`,
+          x.waterOz && `${x.waterOz} oz water`,
+          x.weightLb && `${x.weightLb} lb`,
+          x.heightIn && `${x.heightIn} in`,
+          x.tempF && `${x.tempF} °F`,
+          x.heartRate && `${x.heartRate} bpm`,
+          x.spo2 && `SpO₂ ${x.spo2}%`,
+          x.notes,
+        ]
           .filter(Boolean)
           .join(' · '),
       }));
-      const weights = [...s.vitals].filter((v) => v.weightLb).sort((a, b) => a.ts.localeCompare(b.ts)).slice(-10);
+      const weights = [...s.vitals]
+        .filter((v) => v.weightLb)
+        .sort((a, b) => a.ts.localeCompare(b.ts))
+        .slice(-10);
       if (weights.length > 1) {
         const min = Math.min(...weights.map((w) => w.weightLb!)) - 2;
         chart = (
           <Card>
-            <P sub small>Weight (last {weights.length} entries)</P>
+            <P sub small>
+              Weight (last {weights.length} entries)
+            </P>
             <Bars
-              data={weights.map((w) => ({ label: formatDay(toISODate(new Date(w.ts)), false).replace(' ', ' '), value: w.weightLb! - min }))}
+              data={weights.map((w) => ({
+                label: formatDay(toISODate(new Date(w.ts)), false).replace(' ', ' '),
+                value: w.weightLb! - min,
+              }))}
               color={colors.vitals}
               format={(v) => (v + min).toFixed(1)}
             />
@@ -62,13 +93,23 @@ export default function History() {
       break;
     }
     case 'bowel':
-      rows = s.bowel.map((x) => ({
-        id: x.id,
-        sortKey: x.ts,
-        title: `Type ${x.bristol} · ${BRISTOL[x.bristol - 1].title}`,
-        sub: `${formatDay(toISODate(new Date(x.ts)))} ${formatClock(x.ts)} · ${x.color} · ${x.size}${x.flags.length ? ' · ' + x.flags.join(', ') : ''}${x.notes ? ' · ' + x.notes : ''}`,
-        accent: x.bristol <= 2 ? colors.warn : x.bristol >= 6 ? colors.danger : colors.primary,
-      }));
+      rows = s.bowel.map((x) =>
+        x.kind === 'leak'
+          ? {
+              id: x.id,
+              sortKey: x.ts,
+              title: `💨 Leak · ${['trace', 'small', 'medium', 'large', 'blowout'][(x.severity ?? 2) - 1]}`,
+              sub: `${formatDay(toISODate(new Date(x.ts)))} ${formatClock(x.ts)}${x.notes ? ' · ' + x.notes : ''}`,
+              accent: colors.accent,
+            }
+          : {
+              id: x.id,
+              sortKey: x.ts,
+              title: `Type ${x.bristol} · ${BRISTOL[x.bristol - 1].title}`,
+              sub: `${formatDay(toISODate(new Date(x.ts)))} ${formatClock(x.ts)} · ${x.color} · ${x.size}${x.flags.length ? ' · ' + x.flags.join(', ') : ''}${x.notes ? ' · ' + x.notes : ''}`,
+              accent: x.bristol <= 2 ? colors.warn : x.bristol >= 6 ? colors.danger : colors.primary,
+            },
+      );
       break;
     case 'checkIns':
       rows = s.checkIns.map((x) => ({
@@ -83,7 +124,7 @@ export default function History() {
         id: x.id,
         sortKey: x.ts,
         title: `${x.label} · ${formatDay(toISODate(new Date(x.ts)), false)} ${formatClock(x.ts)}`,
-        sub: x.items.map((i) => i.name).join(', '),
+        sub: x.items.map((i) => (i.portion && i.portion !== 1 ? `${i.name} ×${i.portion}` : i.name)).join(', '),
       }));
       break;
   }
@@ -106,7 +147,11 @@ export default function History() {
               {r.accent && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: r.accent }} />}
               <Text style={{ fontWeight: '600', color: colors.ink, flex: 1 }}>{r.title}</Text>
             </View>
-            {r.sub ? <P sub small>{r.sub}</P> : null}
+            {r.sub ? (
+              <P sub small>
+                {r.sub}
+              </P>
+            ) : null}
           </Card>
         ))
       )}

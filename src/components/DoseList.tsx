@@ -32,13 +32,7 @@ export function DoseList({
                 onPress={() => onToggle(d.id)}
                 color={categoryColor[d.category]}
                 title={`${d.name} — ${d.resolvedAmount}`}
-                subtitle={
-                  checks[d.id]
-                    ? `Given ${formatClock(checks[d.id])}`
-                    : showInstructions
-                      ? d.instructions
-                      : undefined
-                }
+                subtitle={checks[d.id] ? `Given ${formatClock(checks[d.id])}` : showInstructions ? d.instructions : undefined}
               />
             ))}
           </View>
@@ -65,7 +59,9 @@ export function PulseStrip({ days }: { days: { date: string; label: string; on: 
           }}
         >
           <Text style={{ fontSize: 10, color: d.on ? '#fff' : colors.sub }}>{d.label}</Text>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: d.on ? '#fff' : colors.sub }}>{d.on === null ? '–' : d.on ? 'ON' : 'OFF'}</Text>
+          <Text style={{ fontSize: 11, fontWeight: '700', color: d.on ? '#fff' : colors.sub }}>
+            {d.on === null ? '–' : d.on ? 'ON' : 'OFF'}
+          </Text>
         </View>
       ))}
     </View>

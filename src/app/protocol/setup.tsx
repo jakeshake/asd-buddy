@@ -54,8 +54,16 @@ export default function ProtocolSetup() {
       <P sub small>
         {weeks} weeks · ends {formatDay(addDays(startISO, weeks * 7 - 1))}
       </P>
-      <Chip label={agreed ? '✓ Doses reviewed with our clinician' : 'Tap to confirm doses were reviewed with your clinician'} selected={agreed} onPress={() => setAgreed(!agreed)} />
-      {activeRunId && <P sub small>Starting this will replace the protocol that's running now (its history is kept).</P>}
+      <Chip
+        label={agreed ? '✓ Doses reviewed with our clinician' : 'Tap to confirm doses were reviewed with your clinician'}
+        selected={agreed}
+        onPress={() => setAgreed(!agreed)}
+      />
+      {activeRunId && (
+        <P sub small>
+          Starting this will replace the protocol that's running now (its history is kept).
+        </P>
+      )}
       <Button
         title="Start protocol"
         disabled={!agreed}

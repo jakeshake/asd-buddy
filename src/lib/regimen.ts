@@ -14,12 +14,7 @@ export interface RegimenToday {
 
 export const lbToKg = (lb: number) => lb * 0.45359237;
 
-export function regimenToday(
-  item: RegimenItem,
-  supplement: Supplement,
-  today: ISODate,
-  weightLb?: number,
-): RegimenToday {
+export function regimenToday(item: RegimenItem, supplement: Supplement, today: ISODate, weightLb?: number): RegimenToday {
   const days = daysBetween(item.startDate, today);
   const week = days < 0 ? 0 : Math.floor(days / 7) + 1;
   const steps = supplement.titration;

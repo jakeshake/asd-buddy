@@ -93,7 +93,11 @@ export function withDefaults(d: DataState): DataState {
   return {
     ...initialData(),
     ...d,
-    ingredients: addMissing(d.ingredients ?? [], DEFAULT_INGREDIENTS),
+    ingredients: addMissing(d.ingredients ?? [], DEFAULT_INGREDIENTS).map((i) => {
+      // older backups: fill in gut-load estimates the parent hasn't set yet
+      const def = !i.gi ? DEFAULT_INGREDIENTS.find((x) => x.id === i.id) : undefined;
+      return def?.gi ? { ...i, gi: def.gi, category: i.category ?? def.category } : i;
+    }),
     supplements: addMissing(d.supplements ?? [], DEFAULT_SUPPLEMENTS),
     templates: addMissing(d.templates ?? [], PROTOCOL_TEMPLATES),
   };
@@ -120,8 +124,7 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
         const rest = get().regimen.filter((r) => r.supplementId !== item.supplementId);
         set({ regimen: [...rest, item] });
       },
-      removeRegimen: (supplementId) =>
-        set({ regimen: get().regimen.filter((r) => r.supplementId !== supplementId) }),
+      removeRegimen: (supplementId) => set({ regimen: get().regimen.filter((r) => r.supplementId !== supplementId) }),
       toggleRegimenCheck: (date, key) => {
         const day = { ...(get().regimenChecks[date] ?? {}) };
         if (day[key]) delete day[key];

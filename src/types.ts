@@ -7,6 +7,8 @@ export interface ChildProfile {
   name: string;
   birthDate?: ISODate;
   weightLb?: number;
+  /** nightly sleep goal in hours */
+  sleepGoalH?: number;
   notes?: string;
 }
 
@@ -30,24 +32,28 @@ export interface VitalsEntry {
   tempF?: number;
   heartRate?: number;
   spo2?: number;
+  systolic?: number;
+  diastolic?: number;
+  waterOz?: number;
+  /** how cooperative the child was during the reading */
+  compliance?: 'full' | 'partial' | 'none';
   notes?: string;
 }
 
 export type StoolColor = 'brown' | 'yellow' | 'green' | 'black' | 'red' | 'pale' | 'other';
 export type StoolSize = 'small' | 'medium' | 'large';
-export type StoolFlag =
-  | 'mucus'
-  | 'undigested'
-  | 'greasy'
-  | 'foulOdor'
-  | 'straining'
-  | 'pain'
-  | 'accident';
+export type StoolFlag = 'mucus' | 'undigested' | 'greasy' | 'foulOdor' | 'straining' | 'pain' | 'accident';
+
+export type Bristol = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface BowelEntry {
   id: string;
   ts: ISODateTime;
-  bristol: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  /** 'leak' = wet fart / small liquid leak without a full stool. Missing = 'stool'. */
+  kind?: 'stool' | 'leak';
+  /** leak severity 1 (barely) – 5 (large) */
+  severity?: number;
+  bristol: Bristol;
   color: StoolColor;
   size: StoolSize;
   flags: StoolFlag[];
@@ -92,8 +98,22 @@ export interface Ingredient {
   perUnit: NutrientMap;
   /** handy presets, e.g. { label: "1 medium", amount: 118 } */
   portions?: { label: string; amount: number }[];
+  /** gut-load score for one standard portion (the first preset) and when it tends to act */
+  gi?: GiProfile;
+  /** food-log category, e.g. "Fruit" */
+  category?: string;
   source?: string;
   custom?: boolean;
+}
+
+export interface GiProfile {
+  /** points per standard portion (0 = gentle, ~10 = very likely to loosen stools) */
+  points: number;
+  /** hours after eating when the effect window opens / closes */
+  onsetH: number;
+  endH: number;
+  /** true when the score is a built-in estimate the parent hasn't adjusted */
+  estimate?: boolean;
 }
 
 export interface RecipeItem {
@@ -111,7 +131,8 @@ export interface IntakeEntry {
   id: string;
   ts: ISODateTime;
   label: string; // "Morning smoothie", "Lunch"...
-  items: { name: string; ingredientId?: string; amount?: number; unit?: string }[];
+  /** portion = multiple of the ingredient's standard portion (used for gut load) */
+  items: { name: string; ingredientId?: string; amount?: number; unit?: string; portion?: number }[];
   nutrients: NutrientMap;
   notes?: string;
 }

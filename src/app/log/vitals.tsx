@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Button, DateTimeField, Field, Half, NumberField, P, Row, Screen } from '../../components/ui';
+import { Button, DateTimeField, Field, Half, Label, NumberField, P, Row, Screen, Segmented } from '../../components/ui';
+import { VitalsEntry } from '../../types';
 import { uid } from '../../lib/dates';
 import { useStore } from '../../store';
 
@@ -18,12 +19,35 @@ export default function VitalsForm() {
   const [tempF, setTemp] = useState(existing?.tempF);
   const [heartRate, setHr] = useState(existing?.heartRate);
   const [spo2, setSpo2] = useState(existing?.spo2);
+  const [systolic, setSys] = useState(existing?.systolic);
+  const [diastolic, setDia] = useState(existing?.diastolic);
+  const [waterOz, setWater] = useState(existing?.waterOz);
+  const [compliance, setCompliance] = useState<VitalsEntry['compliance']>(existing?.compliance);
   const [notes, setNotes] = useState(existing?.notes ?? '');
-  const any = [weightLb, heightIn, tempF, heartRate, spo2].some((v) => v !== undefined);
+  const any = [weightLb, heightIn, tempF, heartRate, spo2, systolic, diastolic, waterOz].some((v) => v !== undefined);
 
   return (
     <Screen>
       <DateTimeField label="When" value={ts} onChange={setTs} />
+      <Label>Blood pressure</Label>
+      <Row gap={3}>
+        <Half>
+          <NumberField label="Systolic (mmHg)" value={systolic} onChange={setSys} decimals={false} />
+        </Half>
+        <Half>
+          <NumberField label="Diastolic (mmHg)" value={diastolic} onChange={setDia} decimals={false} />
+        </Half>
+      </Row>
+      <Label>How cooperative was the reading?</Label>
+      <Segmented
+        value={compliance ?? 'full'}
+        onChange={setCompliance}
+        options={[
+          { value: 'full', label: 'Calm / still' },
+          { value: 'partial', label: 'Some wiggling' },
+          { value: 'none', label: 'Upset' },
+        ]}
+      />
       <Row gap={3}>
         <Half>
           <NumberField label="Weight (lb)" value={weightLb} onChange={setWeight} />
@@ -44,16 +68,33 @@ export default function VitalsForm() {
         <Half>
           <NumberField label="SpO₂ (%)" value={spo2} onChange={setSpo2} decimals={false} />
         </Half>
-        <Half>{null}</Half>
+        <Half>
+          <NumberField label="Water today (oz)" value={waterOz} onChange={setWater} />
+        </Half>
       </Row>
-      <P sub small>A new weight also updates the profile weight used for mg/kg supplement ranges.</P>
+      <P sub small>
+        A new weight also updates the profile weight used for mg/kg supplement ranges.
+      </P>
       <Field label="Notes" value={notes} onChangeText={setNotes} multiline />
       <Button
         title={existing ? 'Save changes' : 'Save'}
         disabled={!any}
         onPress={() => {
           const iso = ts.toISOString();
-          upsert('vitals', { id: existing?.id ?? uid(), ts: iso, weightLb, heightIn, tempF, heartRate, spo2, notes: notes.trim() || undefined });
+          upsert('vitals', {
+            id: existing?.id ?? uid(),
+            ts: iso,
+            weightLb,
+            heightIn,
+            tempF,
+            heartRate,
+            spo2,
+            systolic,
+            diastolic,
+            waterOz,
+            compliance: systolic || diastolic || heartRate ? (compliance ?? 'full') : undefined,
+            notes: notes.trim() || undefined,
+          });
           if (weightLb && iso >= latestTs) setProfile({ weightLb });
           router.back();
         }}

@@ -18,13 +18,17 @@ export default function ProtocolGuide() {
       <Card>
         <H2>Spacing rules</H2>
         {t.spacingRules.map((r) => (
-          <P key={r} small>• {r}</P>
+          <P key={r} small>
+            • {r}
+          </P>
         ))}
       </Card>
       <Card>
         <H2>How to give it</H2>
         {t.administrationNotes.map((r) => (
-          <P key={r} small>• {r}</P>
+          <P key={r} small>
+            • {r}
+          </P>
         ))}
       </Card>
       {t.phases.map((p) => (
@@ -33,7 +37,9 @@ export default function ProtocolGuide() {
             Phase {p.label} · {p.startWeek === p.endWeek ? `Week ${p.startWeek}` : `Weeks ${p.startWeek}–${p.endWeek}`}
           </H2>
           <Text style={{ fontWeight: '600', color: colors.ink }}>{p.name}</Text>
-          <P sub small>{p.summary}</P>
+          <P sub small>
+            {p.summary}
+          </P>
           {p.doses.map((d) => (
             <View key={d.id} style={{ flexDirection: 'row', gap: space(2), alignItems: 'flex-start' }}>
               <Text style={{ width: 70, color: colors.sub, fontSize: 13 }}>{formatTime12(d.time)}</Text>

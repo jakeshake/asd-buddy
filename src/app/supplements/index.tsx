@@ -42,7 +42,15 @@ export default function SupplementLibrary() {
         title="+ Add your own supplement"
         onPress={() => {
           const id = `custom-${uid()}`;
-          upsert('supplements', { id, name: 'New supplement', category: 'My supplements', titration: [], watchFor: [], tips: [], custom: true });
+          upsert('supplements', {
+            id,
+            name: 'New supplement',
+            category: 'My supplements',
+            titration: [],
+            watchFor: [],
+            tips: [],
+            custom: true,
+          });
           router.push({ pathname: '/supplements/[id]', params: { id, edit: '1' } });
         }}
       />

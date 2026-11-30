@@ -30,9 +30,7 @@ export function phaseForWeek(t: ProtocolTemplate, week: number): ProtocolPhase |
 
 /** First day (1-based) of the first pulse phase; the pulse cycle is anchored here and runs through all later pulse phases. */
 function pulseAnchorDay(t: ProtocolTemplate): number | null {
-  const first = t.phases
-    .filter((p) => p.mode === 'pulse')
-    .sort((a, b) => a.startWeek - b.startWeek)[0];
+  const first = t.phases.filter((p) => p.mode === 'pulse').sort((a, b) => a.startWeek - b.startWeek)[0];
   return first ? (first.startWeek - 1) * 7 + 1 : null;
 }
 
@@ -43,7 +41,16 @@ export function dayStatus(t: ProtocolTemplate, run: ProtocolRun, date: ISODate):
     return { day, week: 0, phase: null, dayOfPhase: 0, mode: 'notStarted', isOn: false, overridden: false, scheduledOn: false };
   }
   if (day > total || (run.endedOn && date > run.endedOn)) {
-    return { day, week: Math.ceil(day / 7), phase: null, dayOfPhase: 0, mode: 'finished', isOn: false, overridden: false, scheduledOn: false };
+    return {
+      day,
+      week: Math.ceil(day / 7),
+      phase: null,
+      dayOfPhase: 0,
+      mode: 'finished',
+      isOn: false,
+      overridden: false,
+      scheduledOn: false,
+    };
   }
   const week = Math.ceil(day / 7);
   const phase = phaseForWeek(t, week);
@@ -53,7 +60,7 @@ export function dayStatus(t: ProtocolTemplate, run: ProtocolRun, date: ISODate):
   }
   const anchor = pulseAnchorDay(t) ?? 1;
   const cycle = (phase.pulse?.on ?? 1) + (phase.pulse?.off ?? 2);
-  const pos = ((((day - anchor) % cycle) + cycle) % cycle);
+  const pos = (((day - anchor) % cycle) + cycle) % cycle;
   const scheduledOn = pos < (phase.pulse?.on ?? 1);
   const ov = run.overrides[date];
   return {

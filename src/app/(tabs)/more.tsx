@@ -24,7 +24,9 @@ export default function More() {
       <Item
         emoji="🧒"
         title="Child profile"
-        sub={[profile.name || 'Add name', age, profile.weightLb ? `${profile.weightLb} lb` : 'add weight for mg/kg ranges'].filter(Boolean).join(' · ')}
+        sub={[profile.name || 'Add name', age, profile.weightLb ? `${profile.weightLb} lb` : 'add weight for mg/kg ranges']
+          .filter(Boolean)
+          .join(' · ')}
         href="/profile"
       />
       <Item emoji="💊" title="Daily supplements" sub="What you give each day, with automatic titration by week" href="/regimen" />

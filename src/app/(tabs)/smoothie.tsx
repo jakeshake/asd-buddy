@@ -1,7 +1,24 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
-import { Button, Card, Chip, Empty, Field, H2, Half, Label, NumberField, P, Pill, Progress, Row, Screen, Segmented } from '../../components/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  Empty,
+  Field,
+  H2,
+  Half,
+  Label,
+  NumberField,
+  P,
+  Pill,
+  Progress,
+  Row,
+  Screen,
+  Segmented,
+} from '../../components/ui';
+import { hasNutrients } from '../../data/ingredients';
 import { ageGroupFor, NUTRIENTS } from '../../data/nutrients';
 import { toISODate, uid } from '../../lib/dates';
 import { addMaps, fmtAmount, Level, nutrientRows, totalsFor } from '../../lib/nutrition';
@@ -56,14 +73,19 @@ export default function Smoothie() {
       id: uid(),
       ts: new Date().toISOString(),
       label: name.trim() || 'Smoothie',
-      items: items.map((it) => ({ name: byId[it.ingredientId]?.name ?? it.ingredientId, ingredientId: it.ingredientId, amount: it.amount, unit: byId[it.ingredientId]?.unit })),
+      items: items.map((it) => ({
+        name: byId[it.ingredientId]?.name ?? it.ingredientId,
+        ingredientId: it.ingredientId,
+        amount: it.amount,
+        unit: byId[it.ingredientId]?.unit,
+      })),
       nutrients: recipeTotals,
     });
     Alert.alert('Logged', 'Added to today. It now counts toward daily totals and the gut trigger finder.');
   };
 
   const candidates = s.ingredients
-    .filter((i) => i.kind === kind && i.name.toLowerCase().includes(filter.toLowerCase()))
+    .filter((i) => i.kind === kind && hasNutrients(i) && i.name.toLowerCase().includes(filter.toLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
@@ -132,12 +154,26 @@ export default function Smoothie() {
           <Button kind="secondary" title="+ Add ingredient" onPress={() => setPicking(true)} />
         ) : (
           <View style={{ gap: space(2) }}>
-            <Segmented value={kind} onChange={setKind} options={[{ value: 'food', label: 'Foods' }, { value: 'supplement', label: 'Supplements' }]} />
+            <Segmented
+              value={kind}
+              onChange={setKind}
+              options={[
+                { value: 'food', label: 'Foods' },
+                { value: 'supplement', label: 'Supplements' },
+              ]}
+            />
             <Field placeholder="Search…" value={filter} onChangeText={setFilter} autoFocus />
             {candidates.map((c) => (
-              <Pressable key={c.id} onPress={() => add(c)} style={{ paddingVertical: space(2.5), borderBottomWidth: 1, borderColor: colors.line }}>
+              <Pressable
+                key={c.id}
+                onPress={() => add(c)}
+                onLongPress={() => router.push({ pathname: '/ingredient', params: { id: c.id } })}
+                style={{ paddingVertical: space(2.5), borderBottomWidth: 1, borderColor: colors.line }}
+              >
                 <Text style={{ color: colors.ink }}>{c.name}</Text>
-                <Text style={{ color: colors.faint, fontSize: 12 }}>per {c.unit === 'g' ? '100 g' : c.unit} · {c.source}</Text>
+                <Text style={{ color: colors.faint, fontSize: 12 }}>
+                  per {c.unit === 'g' ? '100 g' : c.unit} · {c.source}
+                </Text>
               </Pressable>
             ))}
             <Row gap={2}>
@@ -163,8 +199,8 @@ export default function Smoothie() {
           ]}
         />
         <P sub small>
-          % of daily need for ages {age} (set birth date in More → Child profile). "Above UL" means above the tolerable upper
-          intake level for that age — therapeutic protocols sometimes go over on purpose, so check with your clinician.
+          % of daily need for ages {age} (set birth date in More → Child profile). "Above UL" means above the tolerable upper intake level
+          for that age — therapeutic protocols sometimes go over on purpose, so check with your clinician.
         </P>
         {rows.length === 0 && <Empty text="Nothing to total yet." />}
         {(['Macros', 'Vitamins', 'Minerals', 'Fats & lipids', 'Other'] as const).map((g) => {
@@ -183,17 +219,30 @@ export default function Smoothie() {
                         {fmtAmount(r.amount)} {r.unit}
                         {r.pctRda !== undefined ? ` · ${Math.round(r.pctRda)}%` : ''}
                       </Text>
-                      {r.rda !== undefined || r.ul !== undefined ? <View style={{ marginLeft: 6 }}><Pill text={st.text} color={st.color} bg={st.bg} /></View> : null}
+                      {r.rda !== undefined || r.ul !== undefined ? (
+                        <View style={{ marginLeft: 6 }}>
+                          <Pill text={st.text} color={st.color} bg={st.bg} />
+                        </View>
+                      ) : null}
                     </Row>
                     {r.rda !== undefined && <Progress pct={r.pctRda ?? 0} color={st.color} height={5} />}
-                    {r.level === 'aboveUL' && r.ulNote ? <P sub small>{r.ulNote}</P> : null}
+                    {r.level === 'aboveUL' && r.ulNote ? (
+                      <P sub small>
+                        {r.ulNote}
+                      </P>
+                    ) : null}
                   </View>
                 );
               })}
             </View>
           );
         })}
-        <Button small kind="ghost" title={showAll ? 'Hide empty nutrients' : `Show all ${NUTRIENTS.length} nutrients`} onPress={() => setShowAll(!showAll)} />
+        <Button
+          small
+          kind="ghost"
+          title={showAll ? 'Hide empty nutrients' : `Show all ${NUTRIENTS.length} nutrients`}
+          onPress={() => setShowAll(!showAll)}
+        />
       </Card>
     </Screen>
   );

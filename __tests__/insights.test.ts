@@ -57,7 +57,9 @@ describe('beforeAfterStarts', () => {
 
 describe('sleep', () => {
   test('subtracts time awake', () => {
-    expect(sleepHours({ id: 's', night: '2026-01-01', bedtime: at(1, 2), wakeTime: at(1, 13), wakings: 1, minutesAwake: 30, quality: 3 })).toBe(10.5);
+    expect(
+      sleepHours({ id: 's', night: '2026-01-01', bedtime: at(1, 2), wakeTime: at(1, 13), wakings: 1, minutesAwake: 30, quality: 3 }),
+    ).toBe(10.5);
   });
 });
 

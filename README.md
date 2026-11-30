@@ -10,7 +10,7 @@ home server.
 <p>
   <img src="docs/screenshots/02-today.png" width="200" />
   <img src="docs/screenshots/05-protocol-active.png" width="200" />
-  <img src="docs/screenshots/07-bowel-form.png" width="200" />
+  <img src="docs/screenshots/03-food.png" width="200" />
   <img src="docs/screenshots/11-smoothie-nutrients.png" width="200" />
 </p>
 
@@ -22,11 +22,13 @@ home server.
 
 | Area | What it does |
 | --- | --- |
-| **Today** | Quick-log buttons, protocol status (week, phase, ON/OFF day), the next doses to give, last night's sleep, today's stools and mood, nutrient progress, and daily supplement check-offs. |
-| **Bowel tracker** | Bristol type 1–7, color (with a warning for black/red/pale), size, mucus/undigested/greasy/pain/accident flags, notes. 7-day charts. |
+| **Today** | One-tap tiles (stool, leak, food, repeat smoothie, sleep, vitals, check-in), the gut-load meter, protocol status (week, phase, ON/OFF day) with the next doses, sleep vs goal, mood, nutrient progress and daily supplement check-offs. |
+| **Gut load** | Every food and supplement has a gut-load score per portion and an effect window (e.g. apple 8 pts, 2–10 h). Rolling 4 / 6 / 12 / 24-hour loads with green/amber/red zones, a Calm / Watch / High risk level, what's "acting now" and what's coming up. Scores start as FODMAP-based estimates and are editable (long-press a food). |
+| **Bowel tracker** | Stools (Bristol 1–7, color with a warning for black/red/pale, size, mucus/undigested/greasy/pain/accident) and leaks / wet farts with severity. Flags possible **overflow** when a leak follows a hard (type 1–2) stool within 48 h. 7-day charts. |
 | **Gut insights** | For every food and supplement logged, compares how often stools 6–48 h later were hard or loose versus all other stools. Also compares pulse ON vs OFF days, and 2 weeks before vs after each supplement start. |
-| **Sleep** | Bedtime, wake time, night wakings, time awake, naps, quality. |
-| **Vitals** | Weight, height, temperature, heart rate, SpO₂. A new weight updates the profile weight used for mg/kg ranges. |
+| **Sleep** | Bedtime, wake time, night wakings, time awake, naps, quality; % of nightly goal and 4- / 8-night averages. |
+| **Vitals** | Blood pressure (with how cooperative the reading was), heart rate, SpO₂, temperature, weight, height, water intake. A new weight updates the profile weight used for mg/kg ranges. |
+| **Food log** | ~40 everyday foods by category with portion sizes (¼× – 3×), plus your own foods with a gut score. |
 | **Daily check-in** | Mood plus tags such as meltdown, stimming, red ears, rash, possible die-off, new words. |
 | **Smoothie builder** | Foods (USDA values) and supplement powders/drops (label values). Totals ~38 nutrients against age-based RDA/AI and upper limits. Save recipes and log them, so they count toward daily totals and the trigger finder. Custom ingredients. |
 | **Supplement library** | ~30 supplements with product, serving, target range, week-by-week titration tables, what to watch for, and tips. mg/kg ranges are calculated from the child's weight. |

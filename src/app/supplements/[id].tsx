@@ -31,7 +31,11 @@ export default function SupplementDetail() {
         {sup.serving ? <Info label="Serving" value={sup.serving} /> : null}
         {sup.targetRange ? <Info label="Target range" value={sup.targetRange} /> : null}
         {range ? <Info label="For your child" value={range} highlight /> : null}
-        {sup.weightRule && !s.profile.weightLb ? <P sub small>Add weight in Child profile to see an mg/kg range.</P> : null}
+        {sup.weightRule && !s.profile.weightLb ? (
+          <P sub small>
+            Add weight in Child profile to see an mg/kg range.
+          </P>
+        ) : null}
         {sup.fromMultivitamin ? <Info label="Already in SpectrumNeeds" value={sup.fromMultivitamin} /> : null}
         {sup.supplementalTarget ? <Info label="Plan" value={sup.supplementalTarget} /> : null}
       </Card>
@@ -40,9 +44,18 @@ export default function SupplementDetail() {
         <Card>
           <H2>Titration (ramp up by week)</H2>
           {sup.titration.map((w) => {
-            const current = now && now.week === w.week || (now && now.atTarget && w.week === sup.titration.length);
+            const current = (now && now.week === w.week) || (now && now.atTarget && w.week === sup.titration.length);
             return (
-              <View key={w.week} style={{ flexDirection: 'row', gap: space(3), padding: space(2), borderRadius: 8, backgroundColor: current ? colors.primarySoft : 'transparent' }}>
+              <View
+                key={w.week}
+                style={{
+                  flexDirection: 'row',
+                  gap: space(3),
+                  padding: space(2),
+                  borderRadius: 8,
+                  backgroundColor: current ? colors.primarySoft : 'transparent',
+                }}
+              >
                 <Text style={{ fontWeight: '700', width: 56, color: colors.ink }}>Week {w.week}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.ink }}>
@@ -61,16 +74,22 @@ export default function SupplementDetail() {
         <Card style={{ backgroundColor: colors.warnSoft, borderColor: colors.warnSoft }}>
           <H2>Watch for</H2>
           {sup.watchFor.map((w) => (
-            <P key={w} small>• {w}</P>
+            <P key={w} small>
+              • {w}
+            </P>
           ))}
-          <P sub small>If these show up, step back to the previous week's dose and check with your clinician.</P>
+          <P sub small>
+            If these show up, step back to the previous week's dose and check with your clinician.
+          </P>
         </Card>
       )}
       {sup.tips.length > 0 && (
         <Card>
           <H2>Tips</H2>
           {sup.tips.map((t) => (
-            <P key={t} small>• {t}</P>
+            <P key={t} small>
+              • {t}
+            </P>
           ))}
         </Card>
       )}
@@ -83,13 +102,18 @@ export default function SupplementDetail() {
               Started {formatDay(reg.startDate)}
               {now && sup.titration.length ? ` · week ${now.week}${now.atTarget ? ' (at target)' : ''}` : ''}
             </P>
-            {now && (now.am || now.pm) ? <P small>Today: {[now.am && `AM ${now.am}`, now.pm && `PM ${now.pm}`].filter(Boolean).join(' · ')}</P> : null}
+            {now && (now.am || now.pm) ? (
+              <P small>Today: {[now.am && `AM ${now.am}`, now.pm && `PM ${now.pm}`].filter(Boolean).join(' · ')}</P>
+            ) : null}
             <Button kind="secondary" title="Stop giving" onPress={() => s.setRegimen({ ...reg, active: false })} />
           </>
         ) : (
           <>
             <DateTimeField label="Start date" value={start} onChange={setStart} mode="date" />
-            <Button title={reg ? 'Restart' : 'Add to daily supplements'} onPress={() => s.setRegimen({ supplementId: sup.id, startDate: toISODate(start), active: true })} />
+            <Button
+              title={reg ? 'Restart' : 'Add to daily supplements'}
+              onPress={() => s.setRegimen({ supplementId: sup.id, startDate: toISODate(start), active: true })}
+            />
           </>
         )}
       </Card>
@@ -119,7 +143,11 @@ function EditSupplement({ sup, onDone }: { sup: Supplement; onDone: () => void }
     tips: sup.tips.join('\n'),
   });
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
-  const lines = (t: string) => t.split('\n').map((x) => x.trim()).filter(Boolean);
+  const lines = (t: string) =>
+    t
+      .split('\n')
+      .map((x) => x.trim())
+      .filter(Boolean);
   return (
     <Screen>
       <Field label="Name" value={f.name} onChangeText={set('name')} />

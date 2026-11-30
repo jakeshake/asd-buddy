@@ -19,7 +19,16 @@ import { colors, radius, space } from '../theme';
 export function Screen({ children, scroll = true, topInset }: { children: ReactNode; scroll?: boolean; topInset?: boolean }) {
   const insets = useSafeAreaInsets();
   const body = (
-    <View style={{ padding: space(4), paddingTop: topInset ? insets.top + space(4) : space(4), paddingBottom: insets.bottom + space(10), gap: space(3) }}>{children}</View>
+    <View
+      style={{
+        padding: space(4),
+        paddingTop: topInset ? insets.top + space(4) : space(4),
+        paddingBottom: insets.bottom + space(10),
+        gap: space(3),
+      }}
+    >
+      {children}
+    </View>
   );
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -54,12 +63,40 @@ export function P({ children, sub, small, style }: { children: ReactNode; sub?: 
   return <Text style={[styles.p, sub && { color: colors.sub }, small && { fontSize: 13 }, style]}>{children}</Text>;
 }
 
-export function Row({ children, gap = 2, wrap, style }: { children: ReactNode; gap?: number; wrap?: boolean; style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space(gap), flexWrap: wrap ? 'wrap' : 'nowrap' }, style]}>{children}</View>;
+export function Row({
+  children,
+  gap = 2,
+  wrap,
+  style,
+}: {
+  children: ReactNode;
+  gap?: number;
+  wrap?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space(gap), flexWrap: wrap ? 'wrap' : 'nowrap' }, style]}>
+      {children}
+    </View>
+  );
 }
 
 type BtnKind = 'primary' | 'secondary' | 'ghost' | 'danger';
-export function Button({ title, onPress, kind = 'primary', disabled, small, style }: { title: string; onPress: () => void; kind?: BtnKind; disabled?: boolean; small?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Button({
+  title,
+  onPress,
+  kind = 'primary',
+  disabled,
+  small,
+  style,
+}: {
+  title: string;
+  onPress: () => void;
+  kind?: BtnKind;
+  disabled?: boolean;
+  small?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
   const bg = { primary: colors.primary, secondary: colors.primarySoft, ghost: 'transparent', danger: colors.dangerSoft }[kind];
   const fg = { primary: '#fff', secondary: colors.primary, ghost: colors.primary, danger: colors.danger }[kind];
   return (
@@ -79,7 +116,17 @@ export function Button({ title, onPress, kind = 'primary', disabled, small, styl
   );
 }
 
-export function Chip({ label, selected, onPress, color = colors.primary }: { label: string; selected?: boolean; onPress?: () => void; color?: string }) {
+export function Chip({
+  label,
+  selected,
+  onPress,
+  color = colors.primary,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress?: () => void;
+  color?: string;
+}) {
   return (
     <Pressable
       onPress={onPress}
@@ -92,7 +139,17 @@ export function Chip({ label, selected, onPress, color = colors.primary }: { lab
   );
 }
 
-export function Segmented<T extends string | number>({ options, value, onChange, color }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; color?: string }) {
+export function Segmented<T extends string | number>({
+  options,
+  value,
+  onChange,
+  color,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  color?: string;
+}) {
   return (
     <Row wrap gap={2}>
       {options.map((o) => (
@@ -115,12 +172,28 @@ export function Field({ label, ...props }: { label?: string } & TextInputProps) 
   return (
     <View style={{ gap: space(1) }}>
       {label ? <Label>{label}</Label> : null}
-      <TextInput placeholderTextColor={colors.faint} {...props} style={[styles.input, props.multiline && { minHeight: 80, textAlignVertical: 'top' }, props.style]} />
+      <TextInput
+        placeholderTextColor={colors.faint}
+        {...props}
+        style={[styles.input, props.multiline && { minHeight: 80, textAlignVertical: 'top' }, props.style]}
+      />
     </View>
   );
 }
 
-export function NumberField({ label, value, onChange, placeholder, decimals = true }: { label: string; value: number | undefined; onChange: (v: number | undefined) => void; placeholder?: string; decimals?: boolean }) {
+export function NumberField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  decimals = true,
+}: {
+  label: string;
+  value: number | undefined;
+  onChange: (v: number | undefined) => void;
+  placeholder?: string;
+  decimals?: boolean;
+}) {
   const [text, setText] = React.useState(value === undefined ? '' : String(value));
   React.useEffect(() => {
     if (value === undefined && text !== '') return;
@@ -143,7 +216,19 @@ export function NumberField({ label, value, onChange, placeholder, decimals = tr
   );
 }
 
-export function Stepper({ label, value, onChange, min = 0, max = 99 }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number }) {
+export function Stepper({
+  label,
+  value,
+  onChange,
+  min = 0,
+  max = 99,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  min?: number;
+  max?: number;
+}) {
   return (
     <View style={{ gap: space(1) }}>
       <Label>{label}</Label>
@@ -157,7 +242,17 @@ export function Stepper({ label, value, onChange, min = 0, max = 99 }: { label: 
 }
 
 /** Date / time picker that works the same on iOS and Android. */
-export function DateTimeField({ label, value, onChange, mode = 'datetime' }: { label: string; value: Date; onChange: (d: Date) => void; mode?: 'date' | 'time' | 'datetime' }) {
+export function DateTimeField({
+  label,
+  value,
+  onChange,
+  mode = 'datetime',
+}: {
+  label: string;
+  value: Date;
+  onChange: (d: Date) => void;
+  mode?: 'date' | 'time' | 'datetime';
+}) {
   if (Platform.OS === 'ios') {
     return (
       <Row style={{ justifyContent: 'space-between' }}>
@@ -184,17 +279,43 @@ export function DateTimeField({ label, value, onChange, mode = 'datetime' }: { l
       <Row gap={2}>
         {mode !== 'time' && <Button small kind="secondary" title={value.toLocaleDateString()} onPress={() => open('date')} />}
         {mode !== 'date' && (
-          <Button small kind="secondary" title={value.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} onPress={() => open('time')} />
+          <Button
+            small
+            kind="secondary"
+            title={value.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+            onPress={() => open('time')}
+          />
         )}
       </Row>
     </View>
   );
 }
 
-export function Check({ checked, onPress, title, subtitle, color = colors.primary, right }: { checked: boolean; onPress: () => void; title: string; subtitle?: string; color?: string; right?: ReactNode }) {
+export function Check({
+  checked,
+  onPress,
+  title,
+  subtitle,
+  color = colors.primary,
+  right,
+}: {
+  checked: boolean;
+  onPress: () => void;
+  title: string;
+  subtitle?: string;
+  color?: string;
+  right?: ReactNode;
+}) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked }} style={({ pressed }) => [styles.check, { opacity: pressed ? 0.7 : 1 }]}>
-      <View style={[styles.box, { borderColor: color }, checked && { backgroundColor: color }]}>{checked && <Text style={{ color: '#fff', fontWeight: '700' }}>✓</Text>}</View>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      style={({ pressed }) => [styles.check, { opacity: pressed ? 0.7 : 1 }]}
+    >
+      <View style={[styles.box, { borderColor: color }, checked && { backgroundColor: color }]}>
+        {checked && <Text style={{ color: '#fff', fontWeight: '700' }}>✓</Text>}
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={[styles.p, checked && { color: colors.sub, textDecorationLine: 'line-through' }]}>{title}</Text>
         {subtitle ? <Text style={{ color: colors.sub, fontSize: 13 }}>{subtitle}</Text> : null}
@@ -231,19 +352,50 @@ export function Stat({ label, value, sub }: { label: string; value: string; sub?
 }
 
 /** Minimal bar chart built from Views (no native chart dependency). */
-export function Bars({ data, color = colors.primary, max, refLine, height = 90, format }: { data: { label: string; value: number | null }[]; color?: string; max?: number; refLine?: number; height?: number; format?: (v: number) => string }) {
+export function Bars({
+  data,
+  color = colors.primary,
+  max,
+  refLine,
+  height = 90,
+  format,
+}: {
+  data: { label: string; value: number | null }[];
+  color?: string;
+  max?: number;
+  refLine?: number;
+  height?: number;
+  format?: (v: number) => string;
+}) {
   const values = data.map((d) => d.value ?? 0);
   const top = max ?? Math.max(1, ...values, refLine ?? 0);
   return (
     <View>
       <View style={{ height, flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>
         {refLine !== undefined && (
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: (refLine / top) * height, borderTopWidth: 1, borderColor: colors.faint, borderStyle: 'dashed' }} />
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: (refLine / top) * height,
+              borderTopWidth: 1,
+              borderColor: colors.faint,
+              borderStyle: 'dashed',
+            }}
+          />
         )}
         {data.map((d, i) => (
           <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height }}>
             {d.value !== null && d.value > 0 && format ? <Text style={{ fontSize: 9, color: colors.sub }}>{format(d.value)}</Text> : null}
-            <View style={{ width: '80%', height: d.value === null ? 2 : Math.max(2, ((d.value ?? 0) / top) * (height - 12)), backgroundColor: d.value === null ? colors.line : color, borderRadius: 3 }} />
+            <View
+              style={{
+                width: '80%',
+                height: d.value === null ? 2 : Math.max(2, ((d.value ?? 0) / top) * (height - 12)),
+                backgroundColor: d.value === null ? colors.line : color,
+                borderRadius: 3,
+              }}
+            />
           </View>
         ))}
       </View>
@@ -267,15 +419,95 @@ export function Divider() {
 }
 
 export const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius, padding: space(4), gap: space(2), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: radius,
+    padding: space(4),
+    gap: space(2),
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+  },
   h1: { fontSize: 26, fontWeight: '700', color: colors.ink },
   h2: { fontSize: 17, fontWeight: '700', color: colors.ink },
   p: { fontSize: 15, color: colors.ink, lineHeight: 21 },
   label: { fontSize: 13, color: colors.sub, fontWeight: '600' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   btn: { borderRadius: 12, paddingVertical: space(3), paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center' },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: colors.line, paddingHorizontal: space(3), paddingVertical: space(1.5), backgroundColor: colors.card },
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingHorizontal: space(3), paddingVertical: space(2.5), fontSize: 16, color: colors.ink, backgroundColor: '#FCFBF8' },
+  chip: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: space(3),
+    paddingVertical: space(1.5),
+    backgroundColor: colors.card,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 10,
+    paddingHorizontal: space(3),
+    paddingVertical: space(2.5),
+    fontSize: 16,
+    color: colors.ink,
+    backgroundColor: '#FCFBF8',
+  },
   check: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(2) },
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** Horizontal meter with green / amber / red zones and a filled value. */
+export function ZoneMeter({
+  label,
+  value,
+  moderate,
+  high,
+  max,
+}: {
+  label: string;
+  value: number;
+  moderate: number;
+  high: number;
+  max: number;
+}) {
+  const pct = (x: number) => `${Math.min(100, (x / max) * 100)}%` as const;
+  const color = value >= high ? colors.danger : value >= moderate ? colors.warn : colors.primary;
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={styles.rowBetween}>
+        <Text style={{ color: colors.sub, fontSize: 13 }}>{label}</Text>
+        <Text style={{ color, fontWeight: '700' }}>{+value.toFixed(1)} pts</Text>
+      </View>
+      <View style={{ height: 10, borderRadius: 5, overflow: 'hidden', backgroundColor: colors.dangerSoft }}>
+        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: pct(high), backgroundColor: colors.warnSoft }} />
+        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: pct(moderate), backgroundColor: colors.primarySoft }} />
+        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: pct(value), backgroundColor: color, borderRadius: 5 }} />
+      </View>
+    </View>
+  );
+}
+
+/** Square action tile for the home screen. */
+export function Tile({ emoji, label, onPress, tint = colors.card }: { emoji: string; label: string; onPress: () => void; tint?: string }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        width: '23%',
+        aspectRatio: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: tint,
+        borderRadius: 16,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.line,
+        opacity: pressed ? 0.7 : 1,
+        transform: [{ scale: pressed ? 0.97 : 1 }],
+      })}
+    >
+      <Text style={{ fontSize: 26 }}>{emoji}</Text>
+      <Text style={{ fontSize: 12, color: colors.ink, marginTop: 4, fontWeight: '500' }}>{label}</Text>
+    </Pressable>
+  );
+}

@@ -25,31 +25,68 @@ export default function Regimen() {
         <RegimenChecklist date={today} />
       </Card>
       <H2 right={<Button small title="+ Add" onPress={() => router.push('/supplements')} />}>Your supplements</H2>
-      <P sub small>Supplements with a titration table step up automatically each week from their start date.</P>
+      <P sub small>
+        Supplements with a titration table step up automatically each week from their start date.
+      </P>
       {items.map(({ r, sup }) => {
         const t = regimenToday(r, sup, today, s.profile.weightLb);
         return (
           <Card key={sup.id} style={{ opacity: r.active ? 1 : 0.55 }}>
             <Row style={{ justifyContent: 'space-between' }}>
-              <Text style={{ fontWeight: '700', color: colors.ink, flex: 1 }} onPress={() => router.push({ pathname: '/supplements/[id]', params: { id: sup.id } })}>
+              <Text
+                style={{ fontWeight: '700', color: colors.ink, flex: 1 }}
+                onPress={() => router.push({ pathname: '/supplements/[id]', params: { id: sup.id } })}
+              >
                 {sup.name}
               </Text>
-              {!r.active ? <Pill text="Stopped" color={colors.sub} bg={colors.line} /> : t.atTarget ? <Pill text="At target" /> : sup.titration.length ? <Pill text={`Week ${t.week}`} color={colors.accent} bg={colors.accentSoft} /> : null}
+              {!r.active ? (
+                <Pill text="Stopped" color={colors.sub} bg={colors.line} />
+              ) : t.atTarget ? (
+                <Pill text="At target" />
+              ) : sup.titration.length ? (
+                <Pill text={`Week ${t.week}`} color={colors.accent} bg={colors.accentSoft} />
+              ) : null}
             </Row>
-            <P sub small>Started {formatDay(r.startDate)}</P>
+            <P sub small>
+              Started {formatDay(r.startDate)}
+            </P>
             {r.active && (t.am || t.pm) ? <P small>{[t.am && `AM: ${t.am}`, t.pm && `PM: ${t.pm}`].filter(Boolean).join('   ')}</P> : null}
-            {t.total ? <P sub small>{t.total}</P> : null}
+            {t.total ? (
+              <P sub small>
+                {t.total}
+              </P>
+            ) : null}
             {editing === sup.id ? (
               <View style={{ gap: 8 }}>
-                <Field label="Custom dose (replaces the titration table)" value={override} onChangeText={setOverride} placeholder="e.g. 1 capsule AM" />
+                <Field
+                  label="Custom dose (replaces the titration table)"
+                  value={override}
+                  onChangeText={setOverride}
+                  placeholder="e.g. 1 capsule AM"
+                />
                 <Row gap={2}>
-                  <Button small title="Save" onPress={() => { s.setRegimen({ ...r, doseOverride: override.trim() || undefined }); setEditing(null); }} />
+                  <Button
+                    small
+                    title="Save"
+                    onPress={() => {
+                      s.setRegimen({ ...r, doseOverride: override.trim() || undefined });
+                      setEditing(null);
+                    }}
+                  />
                   <Button small kind="ghost" title="Cancel" onPress={() => setEditing(null)} />
                 </Row>
               </View>
             ) : (
               <Row gap={2} wrap>
-                <Button small kind="secondary" title="Set dose" onPress={() => { setOverride(r.doseOverride ?? ''); setEditing(sup.id); }} />
+                <Button
+                  small
+                  kind="secondary"
+                  title="Set dose"
+                  onPress={() => {
+                    setOverride(r.doseOverride ?? '');
+                    setEditing(sup.id);
+                  }}
+                />
                 {r.active ? (
                   <Button small kind="ghost" title="Stop" onPress={() => s.setRegimen({ ...r, active: false })} />
                 ) : (

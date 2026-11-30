@@ -32,3 +32,6 @@ export const categoryColor: Record<string, string> = {
   nutrition: '#4C8BBF',
   support: colors.sub,
 };
+
+/** color for a gut-load score */
+export const scoreColor = (p: number) => (p >= 7 ? colors.danger : p >= 4 ? colors.warn : p > 0 ? colors.primary : colors.faint);

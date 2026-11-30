@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, Card, Chip, DateTimeField, Field, Label, Row, Screen, Segmented } from '../../components/ui';
+import { Button, Card, Chip, DateTimeField, Field, Label, P, Row, Screen, Segmented } from '../../components/ui';
 import { BRISTOL } from '../../data/labels';
 import { uid } from '../../lib/dates';
 import { useStore } from '../../store';
@@ -34,6 +34,9 @@ export default function BowelForm() {
   const upsert = useStore((s) => s.upsert);
   const remove = useStore((s) => s.remove);
 
+  const { leak } = useLocalSearchParams<{ leak?: string }>();
+  const [kind, setKind] = useState<'stool' | 'leak'>(existing?.kind ?? (leak ? 'leak' : 'stool'));
+  const [severity, setSeverity] = useState(existing?.severity ?? 2);
   const [ts, setTs] = useState(existing ? new Date(existing.ts) : new Date());
   const [bristol, setBristol] = useState<BowelEntry['bristol']>(existing?.bristol ?? 4);
   const [color, setColor] = useState<StoolColor>(existing?.color ?? 'brown');
@@ -42,78 +45,121 @@ export default function BowelForm() {
   const [notes, setNotes] = useState(existing?.notes ?? '');
 
   const save = () => {
-    upsert('bowel', { id: existing?.id ?? uid(), ts: ts.toISOString(), bristol, color, size, flags, notes: notes.trim() || undefined });
+    const base = { id: existing?.id ?? uid(), ts: ts.toISOString(), notes: notes.trim() || undefined };
+    upsert(
+      'bowel',
+      kind === 'leak'
+        ? { ...base, kind, severity, bristol: 7, color, size: 'small', flags: flags.filter((f) => f === 'accident' || f === 'mucus') }
+        : { ...base, kind, bristol, color, size, flags },
+    );
     router.back();
   };
 
   return (
     <Screen>
-      <DateTimeField label="When" value={ts} onChange={setTs} />
-      <Label>Bristol stool type</Label>
-      <View style={{ gap: space(1.5) }}>
-        {BRISTOL.map((b) => {
-          const sel = bristol === b.n;
-          return (
-            <Pressable
-              key={b.n}
-              onPress={() => setBristol(b.n as BowelEntry['bristol'])}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space(3),
-                padding: space(3),
-                borderRadius: 10,
-                borderWidth: 1,
-                borderColor: sel ? colors.gut : colors.line,
-                backgroundColor: sel ? colors.gutSoft : colors.card,
-              }}
-            >
-              <Text style={{ fontSize: 18, fontWeight: '700', width: 22, color: colors.gut }}>{b.n}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.ink, fontWeight: sel ? '700' : '400' }}>{b.title}</Text>
-                <Text style={{ color: colors.sub, fontSize: 12 }}>{b.hint}</Text>
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Label>Color</Label>
-      <Row wrap gap={2}>
-        {COLORS.map((c) => (
-          <Chip key={c.value} label={`● ${c.label}`} selected={color === c.value} onPress={() => setColor(c.value)} color={c.swatch} />
-        ))}
-      </Row>
-      {(color === 'black' || color === 'red' || color === 'pale') && (
-        <Card style={{ backgroundColor: colors.dangerSoft, borderColor: colors.dangerSoft }}>
-          <Text style={{ color: colors.danger }}>
-            Black, red or pale/white stools can be a sign of bleeding or a liver/bile problem (iron, bismuth and some foods can also
-            change color). Call your child's doctor if you're unsure.
-          </Text>
-        </Card>
-      )}
-      <Label>Size</Label>
       <Segmented
-        value={size}
-        onChange={setSize}
+        value={kind}
+        onChange={setKind}
         color={colors.gut}
         options={[
-          { value: 'small', label: 'Small' },
-          { value: 'medium', label: 'Medium' },
-          { value: 'large', label: 'Large' },
+          { value: 'stool', label: '💩 Stool' },
+          { value: 'leak', label: '💨 Leak / wet fart' },
         ]}
       />
-      <Label>Anything else?</Label>
-      <Row wrap gap={2}>
-        {FLAGS.map((f) => (
-          <Chip
-            key={f.value}
-            label={f.label}
+      <DateTimeField label="When" value={ts} onChange={setTs} />
+      {kind === 'leak' ? (
+        <>
+          <Label>How much?</Label>
+          <Segmented
+            value={severity}
+            onChange={setSeverity}
             color={colors.gut}
-            selected={flags.includes(f.value)}
-            onPress={() => setFlags(flags.includes(f.value) ? flags.filter((x) => x !== f.value) : [...flags, f.value])}
+            options={[
+              { value: 1, label: 'Trace' },
+              { value: 2, label: 'Small' },
+              { value: 3, label: 'Medium' },
+              { value: 4, label: 'Large' },
+              { value: 5, label: 'Blowout' },
+            ]}
           />
-        ))}
-      </Row>
+          <P sub small>
+            A leak right after hard stools (Bristol 1–2) can mean overflow around stool that's stuck, not true diarrhea. The Today screen
+            flags this pattern.
+          </P>
+        </>
+      ) : (
+        <>
+          <Label>Bristol stool type</Label>
+          <View style={{ gap: space(1.5) }}>
+            {BRISTOL.map((b) => {
+              const sel = bristol === b.n;
+              return (
+                <Pressable
+                  key={b.n}
+                  onPress={() => setBristol(b.n as BowelEntry['bristol'])}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: space(3),
+                    padding: space(3),
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: sel ? colors.gut : colors.line,
+                    backgroundColor: sel ? colors.gutSoft : colors.card,
+                  }}
+                >
+                  <Text style={{ fontSize: 18, fontWeight: '700', width: 22, color: colors.gut }}>{b.n}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: colors.ink, fontWeight: sel ? '700' : '400' }}>{b.title}</Text>
+                    <Text style={{ color: colors.sub, fontSize: 12 }}>{b.hint}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Label>Color</Label>
+          <Row wrap gap={2}>
+            {COLORS.map((c) => (
+              <Chip key={c.value} label={`● ${c.label}`} selected={color === c.value} onPress={() => setColor(c.value)} color={c.swatch} />
+            ))}
+          </Row>
+          {(color === 'black' || color === 'red' || color === 'pale') && (
+            <Card style={{ backgroundColor: colors.dangerSoft, borderColor: colors.dangerSoft }}>
+              <Text style={{ color: colors.danger }}>
+                Black, red or pale/white stools can be a sign of bleeding or a liver/bile problem (iron, bismuth and some foods can also
+                change color). Call your child's doctor if you're unsure.
+              </Text>
+            </Card>
+          )}
+          <Label>Size</Label>
+          <Segmented
+            value={size}
+            onChange={setSize}
+            color={colors.gut}
+            options={[
+              { value: 'small', label: 'Small' },
+              { value: 'medium', label: 'Medium' },
+              { value: 'large', label: 'Large' },
+            ]}
+          />
+        </>
+      )}
+      {kind === 'stool' && (
+        <>
+          <Label>Anything else?</Label>
+          <Row wrap gap={2}>
+            {FLAGS.map((f) => (
+              <Chip
+                key={f.value}
+                label={f.label}
+                color={colors.gut}
+                selected={flags.includes(f.value)}
+                onPress={() => setFlags(flags.includes(f.value) ? flags.filter((x) => x !== f.value) : [...flags, f.value])}
+              />
+            ))}
+          </Row>
+        </>
+      )}
       <Field label="Notes" value={notes} onChangeText={setNotes} multiline placeholder="Anything unusual today?" />
       <Button title={existing ? 'Save changes' : 'Save'} onPress={save} />
       {existing && (

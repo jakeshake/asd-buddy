@@ -1,5 +1,6 @@
 import { BowelEntry, CheckInEntry, IntakeEntry, ISODate, RegimenItem, SleepEntry } from '../types';
 import { addDays, toISODate } from './dates';
+import { isStool } from './gi';
 
 /** Bristol 1–2 (hard) or 6–7 (loose/liquid) counts as an "off" stool. */
 export const isOffStool = (b: BowelEntry) => b.bristol <= 2 || b.bristol >= 6;
@@ -30,12 +31,9 @@ export interface TriggerOptions {
  * For every food/supplement logged, compare how often stools in the following window were "off"
  * versus stools that were not preceded by that item. This shows associations, not causes.
  */
-export function findTriggers(
-  intake: IntakeEntry[],
-  stools: BowelEntry[],
-  opts: TriggerOptions = {},
-): TriggerResult[] {
+export function findTriggers(intake: IntakeEntry[], stools: BowelEntry[], opts: TriggerOptions = {}): TriggerResult[] {
   const { windowStartH = 6, windowEndH = 48, minExposures = 3, minStools = 3 } = opts;
+  stools = stools.filter(isStool);
   if (!stools.length) return [];
   const exposures = new Map<string, number[]>();
   for (const e of intake) {
@@ -76,7 +74,8 @@ export interface StoolSummary {
   offRate: number | null;
 }
 
-export function summarizeStools(stools: BowelEntry[]): StoolSummary {
+export function summarizeStools(all: BowelEntry[]): StoolSummary {
+  const stools = all.filter(isStool);
   if (!stools.length) return { count: 0, avgBristol: null, offRate: null };
   return {
     count: stools.length,
@@ -93,12 +92,7 @@ export interface BeforeAfter {
 }
 
 /** Compare the `days` before and after each supplement start date. */
-export function beforeAfterStarts(
-  regimen: RegimenItem[],
-  stools: BowelEntry[],
-  checkIns: CheckInEntry[],
-  days = 14,
-): BeforeAfter[] {
+export function beforeAfterStarts(regimen: RegimenItem[], stools: BowelEntry[], checkIns: CheckInEntry[], days = 14): BeforeAfter[] {
   const dateOf = (iso: string) => toISODate(new Date(iso));
   const mood = (from: ISODate, to: ISODate) => {
     const xs = checkIns.filter((c) => c.date >= from && c.date < to);
@@ -147,4 +141,24 @@ export function dailySeries<T>(
     const sum = xs.reduce((a, b) => a + b, 0);
     return { date, value: agg === 'sum' ? sum : sum / xs.length };
   });
+}
+
+export interface SleepStats {
+  last: SleepEntry | null;
+  lastHours: number | null;
+  pctOfGoal: number | null;
+  avg4: number | null;
+  avg8: number | null;
+}
+
+/** Last night plus rolling averages over the most recent 4 and 8 logged nights. */
+export function sleepStats(sleep: SleepEntry[], goalH: number): SleepStats {
+  const sorted = [...sleep].sort((a, b) => b.night.localeCompare(a.night));
+  const avg = (n: number) => {
+    const xs = sorted.slice(0, n);
+    return xs.length ? xs.reduce((a, s) => a + sleepHours(s), 0) / xs.length : null;
+  };
+  const last = sorted[0] ?? null;
+  const lastHours = last ? sleepHours(last) : null;
+  return { last, lastHours, pctOfGoal: lastHours !== null && goalH ? (lastHours / goalH) * 100 : null, avg4: avg(4), avg8: avg(8) };
 }

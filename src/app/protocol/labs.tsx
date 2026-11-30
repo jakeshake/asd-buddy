@@ -32,7 +32,11 @@ export default function Labs() {
         return (
           <Card key={m.key}>
             <H2>{m.name}</H2>
-            <Bars data={series.map((l) => ({ label: formatDay(l.date, false), value: l.values[m.key] }))} color={colors.accent} format={(v) => v.toFixed(0)} />
+            <Bars
+              data={series.map((l) => ({ label: formatDay(l.date, false), value: l.values[m.key] }))}
+              color={colors.accent}
+              format={(v) => v.toFixed(0)}
+            />
             {series.length > 1 && (
               <P sub small>
                 {(() => {
@@ -43,7 +47,11 @@ export default function Labs() {
                 })()}
               </P>
             )}
-            {m.note ? <P sub small>{m.note}</P> : null}
+            {m.note ? (
+              <P sub small>
+                {m.note}
+              </P>
+            ) : null}
           </Card>
         );
       })}
@@ -52,9 +60,20 @@ export default function Labs() {
         <H2>Add a result</H2>
         <DateTimeField label="Sample date" value={date} onChange={setDate} mode="date" />
         {markers.map((m) => (
-          <NumberField key={m.key} label={`${m.name}${m.unit ? ` (${m.unit})` : ''}`} value={values[m.key]} onChange={(v) => setValues({ ...values, [m.key]: v })} />
+          <NumberField
+            key={m.key}
+            label={`${m.name}${m.unit ? ` (${m.unit})` : ''}`}
+            value={values[m.key]}
+            onChange={(v) => setValues({ ...values, [m.key]: v })}
+          />
         ))}
-        <Field label="Notes" value={notes} onChangeText={setNotes} multiline placeholder="Lab name, reference range, what the doctor said…" />
+        <Field
+          label="Notes"
+          value={notes}
+          onChangeText={setNotes}
+          multiline
+          placeholder="Lab name, reference range, what the doctor said…"
+        />
         <Button title="Save result" onPress={save} />
       </Card>
 
@@ -82,7 +101,11 @@ export default function Labs() {
                 {markers.find((m) => m.key === k)?.name ?? k}: {v}
               </P>
             ))}
-            {l.notes ? <P sub small>{l.notes}</P> : null}
+            {l.notes ? (
+              <P sub small>
+                {l.notes}
+              </P>
+            ) : null}
           </View>
         </Card>
       ))}
