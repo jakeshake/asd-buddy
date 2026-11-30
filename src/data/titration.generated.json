@@ -1,0 +1,543 @@
+[
+  {
+    "id": "acetyl-l-carnitine-alcar",
+    "name": "Acetyl-L-Carnitine (ALCAR)",
+    "product": "NOW Foods ALC Powder (85g container)",
+    "serving": "1/2 level teaspoon = 1.5g = 1,240 mg ALCAR",
+    "targetRange": "50-100 mg/kg/day",
+    "fromMultivitamin": "~375 mg (combined L-carn + ALCAR from 3 scoops)",
+    "supplementalTarget": "~300-600 mg ALCAR × 2 daily to reach therapeutic range",
+    "titration": [
+      {
+        "week": 1,
+        "am": "1/8 tsp (~310 mg)",
+        "pm": null,
+        "total": "~310 mg"
+      },
+      {
+        "week": 2,
+        "am": "1/8 tsp (~310 mg)",
+        "pm": "1/8 tsp (~310 mg)",
+        "total": "~620 mg"
+      },
+      {
+        "week": 3,
+        "am": "1/4 tsp (~620 mg)",
+        "pm": "1/8 tsp (~310 mg)",
+        "total": "~930 mg"
+      },
+      {
+        "week": 4,
+        "am": "1/4 tsp (~620 mg)",
+        "pm": "1/4 tsp (~620 mg)",
+        "total": "~1,240 mg (Target)"
+      }
+    ],
+    "watchFor": [
+      "Nausea or stomach upset after taking",
+      "Loose stools or diarrhea",
+      "Fishy body odor (gut absorption limit)",
+      "Decreased appetite or cramping"
+    ],
+    "tips": [
+      "Give with food (smoothie) to reduce GI irritation",
+      "Split doses AM/PM for steady levels",
+      "If fishy odor develops, riboflavin (B2) may help",
+      "ALCAR crosses BBB better than standard L-carnitine"
+    ]
+  },
+  {
+    "id": "bodybio-pc-phospholipids",
+    "name": "BodyBio PC (Phospholipids)",
+    "product": "BodyBio PC Softgels (300 count)",
+    "serving": "2 softgels = 1,300 mg phospholipid complex",
+    "targetRange": "Phase 2 Myelin Repair: 4 softgels/day (2,600 mg)",
+    "fromMultivitamin": "Minimal phospholipids in Spectrum Needs",
+    "supplementalTarget": "Build to 4 softgels/day over 4 weeks",
+    "titration": [
+      {
+        "week": 1,
+        "am": "1 softgel (puncture into smoothie)",
+        "pm": null,
+        "total": "650 mg phospholipids"
+      },
+      {
+        "week": 2,
+        "am": "2 softgels",
+        "pm": null,
+        "total": "1,300 mg phospholipids"
+      },
+      {
+        "week": 3,
+        "am": "2 softgels",
+        "pm": "1 softgel",
+        "total": "1,950 mg phospholipids"
+      },
+      {
+        "week": 4,
+        "am": "2 softgels",
+        "pm": "2 softgels",
+        "total": "2,600 mg (Target)"
+      }
+    ],
+    "watchFor": [
+      "Loose stools (reduce dose temporarily)",
+      "Nausea (take with food)",
+      "Fishy burps (rare with softgels)"
+    ],
+    "tips": [
+      "Puncture softgels and squeeze into smoothie for kids",
+      "Take with meals for better absorption",
+      "Part of Dr. Patricia Kane membrane medicine protocol",
+      "Supports myelin sheath repair and membrane fluidity"
+    ]
+  },
+  {
+    "id": "bodybio-balance-oil",
+    "name": "BodyBio Balance Oil",
+    "product": "BodyBio Balance Oil Softgels (180 count)",
+    "serving": "2 softgels = 1,400 mg LA + 350 mg ALA (4:1 ratio)",
+    "targetRange": "2 softgels/day (1 AM + 1 PM)",
+    "fromMultivitamin": "No parent omega oils in Spectrum Needs",
+    "supplementalTarget": "Build to 2 softgels/day over 2 weeks",
+    "titration": [
+      {
+        "week": 1,
+        "am": "1 softgel",
+        "pm": null,
+        "total": "700 mg LA + 175 mg ALA"
+      },
+      {
+        "week": 2,
+        "am": "1 softgel",
+        "pm": "1 softgel",
+        "total": "1,400 mg LA + 350 mg ALA (Target)"
+      },
+      {
+        "week": 3,
+        "am": "Maintenance",
+        "pm": "Maintenance",
+        "total": "Continue at target dose"
+      }
+    ],
+    "watchFor": [
+      "Loose stools (reduce dose)",
+      "Oily skin (normal initially)"
+    ],
+    "tips": [
+      "Puncture softgels into smoothie for kids",
+      "Parent omega oils convert to EPA/DHA as needed",
+      "4:1 LA:ALA ratio is optimal for cell membranes",
+      "Complements fish oil (which provides preformed EPA/DHA)"
+    ]
+  },
+  {
+    "id": "omega-3s-fish-oil",
+    "name": "Omega-3s (Fish Oil)",
+    "product": "Barleans Lipsmackin Citrus + Nordic DHA Xtra Adult",
+    "serving": "Barleans: 1.5 tsp = 455mg EPA + 295mg DHA",
+    "targetRange": "2 tsp Barleans + 1 Nordic softgel = 812mg EPA + 873mg DHA",
+    "fromMultivitamin": "No omega-3s in Spectrum Needs",
+    "supplementalTarget": "Phase 2: Add Nordic DHA Xtra for high-potency DHA",
+    "titration": [
+      {
+        "week": 1,
+        "am": "1 tsp Barleans",
+        "pm": null,
+        "total": "~303mg EPA + 197mg DHA"
+      },
+      {
+        "week": 2,
+        "am": "1.5 tsp Barleans",
+        "pm": null,
+        "total": "~455mg EPA + 295mg DHA"
+      },
+      {
+        "week": 3,
+        "am": "2 tsp Barleans",
+        "pm": null,
+        "total": "~607mg EPA + 393mg DHA"
+      },
+      {
+        "week": 4,
+        "am": "2 tsp Barleans",
+        "pm": "1 Nordic softgel",
+        "total": "812mg EPA + 873mg DHA (Target)"
+      }
+    ],
+    "watchFor": [
+      "Fishy burps (try freezing softgels)",
+      "Loose stools at high doses",
+      "Easy bruising (reduce if noted)"
+    ],
+    "tips": [
+      "Barleans mixes well in smoothies (citrus flavor)",
+      "Nordic DHA Xtra is adult formula - high DHA for brain",
+      "Take with meals containing fat for absorption",
+      "DHA critical for myelin and neuronal membranes"
+    ]
+  },
+  {
+    "id": "coq10-q-needs",
+    "name": "CoQ10 (Q Needs)",
+    "product": "NeuroNeeds QNeeds® Ubiquinol (60 softgels)",
+    "serving": "1 softgel = 100 mg ubiquinol",
+    "targetRange": "10 mg/kg/dose × 2 daily (Dr. Boles protocol)",
+    "fromMultivitamin": "~187.5 mg CoQ10 from 3 scoops Spectrum Needs",
+    "supplementalTarget": "4 softgels/day (400mg) + Spectrum = ~588mg total",
+    "titration": [
+      {
+        "week": 1,
+        "am": "1 softgel",
+        "pm": null,
+        "total": "100 mg (+ Spectrum)"
+      },
+      {
+        "week": 2,
+        "am": "1 softgel",
+        "pm": "1 softgel",
+        "total": "200 mg (+ Spectrum)"
+      },
+      {
+        "week": 3,
+        "am": "2 softgels",
+        "pm": "1 softgel",
+        "total": "300 mg (+ Spectrum)"
+      },
+      {
+        "week": 4,
+        "am": "2 softgels",
+        "pm": "2 softgels",
+        "total": "400 mg (Target)"
+      }
+    ],
+    "watchFor": [
+      "Insomnia if taken too late (give before 3pm)",
+      "GI upset (take with food)"
+    ],
+    "tips": [
+      "Ubiquinol is 5x better absorbed than ubiquinone",
+      "Target blood CoQ10 level: ≥3-4 mg/L",
+      "Essential for mitochondrial ATP production",
+      "Give PM dose before 3pm to avoid sleep issues"
+    ]
+  },
+  {
+    "id": "s-acetyl-glutathione-sag",
+    "name": "S-Acetyl Glutathione (SAG)",
+    "product": "100mg capsules (Double Wood Supplements)",
+    "serving": "1 capsule = 100 mg S-Acetyl-L-Glutathione",
+    "targetRange": "100-200 mg/day (1-2 capsules split AM/PM)",
+    "fromMultivitamin": "No SAG in Spectrum Needs",
+    "supplementalTarget": "Build to 100mg AM + 100mg PM = 200mg/day",
+    "titration": [
+      {
+        "week": 1,
+        "am": "1/2 capsule (~50 mg)",
+        "pm": null,
+        "total": "~50 mg"
+      },
+      {
+        "week": 2,
+        "am": "1 capsule (100 mg)",
+        "pm": null,
+        "total": "~100 mg"
+      },
+      {
+        "week": 3,
+        "am": "1 capsule (100 mg)",
+        "pm": "1/2 capsule (~50 mg)",
+        "total": "~150 mg"
+      },
+      {
+        "week": 4,
+        "am": "1 capsule (100 mg)",
+        "pm": "1 capsule (100 mg)",
+        "total": "200 mg (Target)"
+      }
+    ],
+    "watchFor": [
+      "Rare: mild GI discomfort (take with food if needed)",
+      "Very well tolerated in studies (NOAEL 1500 mg/kg in rats)",
+      "If sensitive, stay at 100mg/day (1 capsule AM only)"
+    ],
+    "tips": [
+      "Direct intracellular glutathione - bypasses GI degradation",
+      "Acetyl group enables BBB crossing for brain GSH delivery",
+      "Synergistic with folinic acid + B12 for total GSH strategy",
+      "Open capsule and mix powder into smoothie for toddlers"
+    ]
+  },
+  {
+    "id": "butyrate",
+    "name": "Butyrate",
+    "product": "SunButyrate-TG (30ml bottle)",
+    "serving": "1/4 tsp = ~220 mg butyrate",
+    "targetRange": "100-600 mg/day",
+    "fromMultivitamin": "No butyrate in Spectrum Needs",
+    "supplementalTarget": "Start 1/8 tsp, increase to 1/4-1/2 tsp",
+    "titration": [
+      {
+        "week": 1,
+        "am": "1/8 tsp (~110 mg)",
+        "pm": null,
+        "total": "~110 mg"
+      },
+      {
+        "week": 2,
+        "am": "1/4 tsp (~220 mg)",
+        "pm": null,
+        "total": "~220 mg (Current Target)"
+      },
+      {
+        "week": 3,
+        "am": "1/4 tsp",
+        "pm": "(optional 1/8 tsp)",
+        "total": "~220-330 mg"
+      },
+      {
+        "week": 4,
+        "am": "1/2 tsp (~440 mg)",
+        "pm": null,
+        "total": "~440 mg (if tolerated)"
+      }
+    ],
+    "watchFor": [
+      "Strong odor (normal - smells like parmesan)",
+      "GI upset, bloating (reduce dose)",
+      "Diarrhea (too much too fast)"
+    ],
+    "tips": [
+      "Gut sealant - supports intestinal barrier",
+      "Mix into smoothie to mask taste/smell",
+      "Tesseract AuRx is Dr. Frye-affiliated alternative",
+      "Provides fuel for colonocytes (gut cells)"
+    ]
+  },
+  {
+    "id": "pqq",
+    "name": "PQQ",
+    "product": "PQQ Capsule or Powder (various brands)",
+    "serving": "Typically 10-20 mg capsules",
+    "targetRange": "0.2-0.3 mg/kg/day",
+    "fromMultivitamin": "No PQQ in Spectrum Needs",
+    "supplementalTarget": "5 mg/day split AM/PM",
+    "titration": [
+      {
+        "week": 1,
+        "am": "2.5 mg",
+        "pm": null,
+        "total": "2.5 mg"
+      },
+      {
+        "week": 2,
+        "am": "2.5 mg",
+        "pm": "2.5 mg",
+        "total": "5 mg (Target)"
+      },
+      {
+        "week": 3,
+        "am": "Maintenance",
+        "pm": "Maintenance",
+        "total": "Continue at 5 mg"
+      }
+    ],
+    "watchFor": [
+      "Insomnia (take earlier in day)",
+      "Headache (rare, reduce dose)"
+    ],
+    "tips": [
+      "Supports RFC (Reduced Folate Carrier) pathway",
+      "Promotes mitochondrial biogenesis",
+      "Works synergistically with CoQ10",
+      "Secondary route for folate transport to brain"
+    ]
+  },
+  {
+    "id": "folinic-acid",
+    "name": "Folinic Acid",
+    "product": "Prescription Leucovorin (Liquid or Tablets)",
+    "serving": "Liquid: 400 mcg (0.4 mg) per drop",
+    "targetRange": "0.5-2.0 mg/kg/day (protocol dependent)",
+    "fromMultivitamin": "Methylfolate in Spectrum (different form)",
+    "supplementalTarget": "2.0 mg/kg/day split AM/PM for CFD",
+    "titration": [
+      {
+        "week": 1,
+        "am": "0.5 mg/kg (1/4 target)",
+        "pm": null,
+        "total": "0.5 mg/kg/day",
+        "mgPerKgPerDay": 0.5
+      },
+      {
+        "week": 2,
+        "am": "0.5 mg/kg",
+        "pm": "0.5 mg/kg",
+        "total": "1.0 mg/kg/day",
+        "mgPerKgPerDay": 1.0
+      },
+      {
+        "week": 3,
+        "am": "0.75 mg/kg",
+        "pm": "0.75 mg/kg",
+        "total": "1.5 mg/kg/day",
+        "mgPerKgPerDay": 1.5
+      },
+      {
+        "week": 4,
+        "am": "1.0 mg/kg",
+        "pm": "1.0 mg/kg",
+        "total": "2.0 mg/kg/day (Target)",
+        "mgPerKgPerDay": 2.0
+      }
+    ],
+    "watchFor": [
+      "Hyperactivity initially (often resolves)",
+      "Sleep changes (adjust timing)",
+      "GI upset (rare)"
+    ],
+    "tips": [
+      "Split AM/PM maintains 24-hour brain coverage",
+      "Bypasses blocked FRα using RFC transporter",
+      "Avoid folic acid (synthetic) - blocks receptor",
+      "Dr. Frye protocol: increase based on response"
+    ]
+  },
+  {
+    "id": "spectrum-needs",
+    "name": "Spectrum Needs",
+    "product": "NeuroNeeds SpectrumNeeds® Powder (330g)",
+    "serving": "2 level scoops (4.2g) = 1 serving",
+    "targetRange": "Weight-based per Dr. Boles",
+    "fromMultivitamin": "N/A - This IS the base supplement",
+    "supplementalTarget": "22-44 lbs: 3 scoops | 44-66 lbs: 4 scoops",
+    "titration": [
+      {
+        "week": 1,
+        "am": "0.5 scoop",
+        "pm": null,
+        "total": "0.5 scoop (25% dose)"
+      },
+      {
+        "week": 2,
+        "am": "0.5 scoop",
+        "pm": "0.5 scoop",
+        "total": "1 scoop (33% dose)"
+      },
+      {
+        "week": 3,
+        "am": "1 scoop",
+        "pm": "0.5 scoop",
+        "total": "1.5 scoops (50% dose)"
+      },
+      {
+        "week": 4,
+        "am": "1.5 scoops",
+        "pm": "1.5 scoops",
+        "total": "3 scoops (Target for 22-44 lbs)"
+      }
+    ],
+    "watchFor": [
+      "Nausea (ramp up slowly)",
+      "Bright yellow urine (normal - B vitamins)",
+      "GI upset (reduce and retry slower)"
+    ],
+    "tips": [
+      "Start at 50%, ramp up over several days",
+      "Mix into smoothie - mild taste",
+      "Dr. Frye co-authored clinical trial on this product",
+      "Contains 33 active ingredients for mito support"
+    ]
+  },
+  {
+    "id": "smidge-probiotic",
+    "name": "Smidge Probiotic",
+    "product": "Smidge Sensitive Probiotic Powder (20g)",
+    "serving": "1 Smidge spoon = 3 Billion CFU (8 strains)",
+    "targetRange": "Age-based: 3-5yr: 1 spoon | 6-12yr: 1-2 spoons",
+    "fromMultivitamin": "No probiotics in Spectrum Needs",
+    "supplementalTarget": "1 Smidge spoon/day with meal",
+    "titration": [
+      {
+        "week": 1,
+        "am": "1/4 spoon",
+        "pm": null,
+        "total": "~750M CFU"
+      },
+      {
+        "week": 2,
+        "am": "1/2 spoon",
+        "pm": null,
+        "total": "~1.5B CFU"
+      },
+      {
+        "week": 3,
+        "am": "1 spoon",
+        "pm": null,
+        "total": "3B CFU (Target for age 3-5)"
+      },
+      {
+        "week": 4,
+        "am": "Maintenance",
+        "pm": null,
+        "total": "Continue at 1 spoon"
+      }
+    ],
+    "watchFor": [
+      "Bloating/gas initially (die-off reaction)",
+      "Loose stools (reduce dose)"
+    ],
+    "tips": [
+      "Histamine-neutral - safe for sensitive kids",
+      "No D-lactate producing strains",
+      "Dairy-free, gluten-free, soy-free",
+      "Refrigerate for long-term storage"
+    ]
+  },
+  {
+    "id": "prodromeglia",
+    "name": "ProdromeGlia",
+    "product": "ProdromeGlia Omega-9 Plasmalogen Oil (60mL)",
+    "serving": "1 softgel = 450 mg; 2 softgels = 900 mg (full serving)",
+    "targetRange": "½ softgel daily (~225 mg) for a ~40 lb child",
+    "fromMultivitamin": "0 mg (Not included in multi)",
+    "supplementalTarget": "~27% of adult dose based on weight",
+    "titration": [
+      {
+        "week": 1,
+        "am": "¼ softgel (quarter of 1 softgel)",
+        "pm": null,
+        "total": "~112 mg plasmalogen precursors"
+      },
+      {
+        "week": 2,
+        "am": "⅓ softgel",
+        "pm": null,
+        "total": "~150 mg plasmalogen precursors"
+      },
+      {
+        "week": 3,
+        "am": "½ softgel (half a softgel)",
+        "pm": null,
+        "total": "~225 mg plasmalogen precursors"
+      },
+      {
+        "week": 4,
+        "am": "½ softgel (Target Maintenance)",
+        "pm": null,
+        "total": "~225 mg (Target)"
+      }
+    ],
+    "watchFor": [
+      "Bio-identical oil; usually very well tolerated",
+      "Watch for greasy stools (reduce to every other day if occurs)",
+      "Ensure adequate lipase/bile support"
+    ],
+    "tips": [
+      "Puncture softgel and mix contents into smoothie or yogurt (mild oily taste)",
+      "Give with food for best lipid absorption",
+      "Synergistic with BodyBio PC for myelin repair",
+      "Phase 2 supplement - start after mito stabilization"
+    ]
+  }
+]

@@ -1,0 +1,152 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { Button, Card, DateTimeField, Field, H1, H2, P, Pill, Screen } from '../../components/ui';
+import { formatDay, toISODate } from '../../lib/dates';
+import { regimenToday, weightRange } from '../../lib/regimen';
+import { useStore } from '../../store';
+import { colors, space } from '../../theme';
+import { Supplement } from '../../types';
+
+export default function SupplementDetail() {
+  const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
+  const s = useStore();
+  const sup = s.supplements.find((x) => x.id === id);
+  const reg = s.regimen.find((r) => r.supplementId === id);
+  const [editing, setEditing] = useState(edit === '1');
+  const [start, setStart] = useState(new Date());
+  if (!sup) return null;
+  const range = weightRange(sup, s.profile.weightLb);
+  const today = toISODate();
+  const now = reg ? regimenToday(reg, sup, today, s.profile.weightLb) : null;
+
+  if (editing) return <EditSupplement sup={sup} onDone={() => setEditing(false)} />;
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: sup.category ?? 'Supplement' }} />
+      <H1>{sup.name}</H1>
+      {sup.product ? <P sub>{sup.product}</P> : null}
+      <Card>
+        {sup.serving ? <Info label="Serving" value={sup.serving} /> : null}
+        {sup.targetRange ? <Info label="Target range" value={sup.targetRange} /> : null}
+        {range ? <Info label="For your child" value={range} highlight /> : null}
+        {sup.weightRule && !s.profile.weightLb ? <P sub small>Add weight in Child profile to see an mg/kg range.</P> : null}
+        {sup.fromMultivitamin ? <Info label="Already in SpectrumNeeds" value={sup.fromMultivitamin} /> : null}
+        {sup.supplementalTarget ? <Info label="Plan" value={sup.supplementalTarget} /> : null}
+      </Card>
+
+      {sup.titration.length > 0 && (
+        <Card>
+          <H2>Titration (ramp up by week)</H2>
+          {sup.titration.map((w) => {
+            const current = now && now.week === w.week || (now && now.atTarget && w.week === sup.titration.length);
+            return (
+              <View key={w.week} style={{ flexDirection: 'row', gap: space(3), padding: space(2), borderRadius: 8, backgroundColor: current ? colors.primarySoft : 'transparent' }}>
+                <Text style={{ fontWeight: '700', width: 56, color: colors.ink }}>Week {w.week}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colors.ink }}>
+                    AM: {w.am ?? '—'}
+                    {w.pm ? `   PM: ${w.pm}` : ''}
+                  </Text>
+                  {w.total ? <Text style={{ color: colors.sub, fontSize: 12 }}>{w.total}</Text> : null}
+                </View>
+              </View>
+            );
+          })}
+        </Card>
+      )}
+
+      {sup.watchFor.length > 0 && (
+        <Card style={{ backgroundColor: colors.warnSoft, borderColor: colors.warnSoft }}>
+          <H2>Watch for</H2>
+          {sup.watchFor.map((w) => (
+            <P key={w} small>• {w}</P>
+          ))}
+          <P sub small>If these show up, step back to the previous week's dose and check with your clinician.</P>
+        </Card>
+      )}
+      {sup.tips.length > 0 && (
+        <Card>
+          <H2>Tips</H2>
+          {sup.tips.map((t) => (
+            <P key={t} small>• {t}</P>
+          ))}
+        </Card>
+      )}
+
+      <Card>
+        <H2>Daily supplements</H2>
+        {reg?.active ? (
+          <>
+            <P small>
+              Started {formatDay(reg.startDate)}
+              {now && sup.titration.length ? ` · week ${now.week}${now.atTarget ? ' (at target)' : ''}` : ''}
+            </P>
+            {now && (now.am || now.pm) ? <P small>Today: {[now.am && `AM ${now.am}`, now.pm && `PM ${now.pm}`].filter(Boolean).join(' · ')}</P> : null}
+            <Button kind="secondary" title="Stop giving" onPress={() => s.setRegimen({ ...reg, active: false })} />
+          </>
+        ) : (
+          <>
+            <DateTimeField label="Start date" value={start} onChange={setStart} mode="date" />
+            <Button title={reg ? 'Restart' : 'Add to daily supplements'} onPress={() => s.setRegimen({ supplementId: sup.id, startDate: toISODate(start), active: true })} />
+          </>
+        )}
+      </Card>
+      <Button kind="ghost" title="Edit details" onPress={() => setEditing(true)} />
+    </Screen>
+  );
+}
+
+function Info({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+  return (
+    <View>
+      <Text style={{ color: colors.sub, fontSize: 12, fontWeight: '600' }}>{label}</Text>
+      {highlight ? <Pill text={value} /> : <Text style={{ color: colors.ink, fontSize: 15 }}>{value}</Text>}
+    </View>
+  );
+}
+
+function EditSupplement({ sup, onDone }: { sup: Supplement; onDone: () => void }) {
+  const s = useStore();
+  const [f, setF] = useState({
+    name: sup.name,
+    category: sup.category ?? '',
+    product: sup.product ?? '',
+    serving: sup.serving ?? '',
+    targetRange: sup.targetRange ?? '',
+    watchFor: sup.watchFor.join('\n'),
+    tips: sup.tips.join('\n'),
+  });
+  const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
+  const lines = (t: string) => t.split('\n').map((x) => x.trim()).filter(Boolean);
+  return (
+    <Screen>
+      <Field label="Name" value={f.name} onChangeText={set('name')} />
+      <Field label="Category" value={f.category} onChangeText={set('category')} />
+      <Field label="Product / brand" value={f.product} onChangeText={set('product')} />
+      <Field label="Serving" value={f.serving} onChangeText={set('serving')} />
+      <Field label="Target range" value={f.targetRange} onChangeText={set('targetRange')} />
+      <Field label="Watch for (one per line)" value={f.watchFor} onChangeText={set('watchFor')} multiline />
+      <Field label="Tips (one per line)" value={f.tips} onChangeText={set('tips')} multiline />
+      <Button
+        title="Save"
+        onPress={() => {
+          s.upsert('supplements', { ...sup, ...f, category: f.category || 'Other', watchFor: lines(f.watchFor), tips: lines(f.tips) });
+          onDone();
+        }}
+      />
+      {sup.custom && (
+        <Button
+          kind="danger"
+          title="Delete supplement"
+          onPress={() => {
+            s.removeRegimen(sup.id);
+            s.remove('supplements', sup.id);
+            router.back();
+          }}
+        />
+      )}
+    </Screen>
+  );
+}
