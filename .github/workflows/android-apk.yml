@@ -1,0 +1,69 @@
+name: Android APK
+
+# Builds an installable APK on GitHub's runners and attaches it to a GitHub Release.
+# Trigger: push a tag like v0.1.0, or run it manually from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Tests
+        run: npm test -- --ci
+
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: 1
+
+      - name: Build release APK
+        working-directory: android
+        # The generated project signs release builds with the debug keystore, so the APK
+        # installs directly (sideload). Use EAS or your own keystore for Play Store builds.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Name the APK
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          [[ "$VERSION" == v* ]] || VERSION="build-${GITHUB_RUN_NUMBER}"
+          cp android/app/build/outputs/apk/release/app-release.apk "buddy-tracker-${VERSION}.apk"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buddy-tracker-apk
+          path: buddy-tracker-*.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: Buddy Tracker ${{ env.VERSION }}
+          body: |
+            Android build for sideloading. On your phone: download the APK, open it, and allow "Install unknown apps" for your browser when asked.
+            Signed with a debug key — fine for testing, not for the Play Store.
+          files: buddy-tracker-*.apk
