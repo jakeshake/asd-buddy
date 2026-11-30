@@ -58,6 +58,10 @@ The app is built with [Expo](https://expo.dev) (SDK 58, React Native, Expo Route
 
 ### Android (easiest to share)
 
+**Download:** the newest APK is always on the [latest release](../../releases/latest). GitHub Actions builds one on every push to `main` (`.github/workflows/android-apk.yml`).
+
+To build your own with Expo's cloud instead:
+
 ```bash
 npm install
 npx eas-cli@latest login
