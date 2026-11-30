@@ -1,10 +1,12 @@
 name: Android APK
 
 # Builds an installable APK on GitHub's runners and attaches it to a GitHub Release.
-# Trigger: push a tag like v0.1.0, or run it manually from the Actions tab.
+# Runs on every push to main that touches the app (and on demand from the Actions tab).
+# Each run publishes a release named build-<run number>; the newest is always at /releases/latest.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 permissions:
