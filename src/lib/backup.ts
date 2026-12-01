@@ -4,6 +4,7 @@ import * as Sharing from 'expo-sharing';
 import { DataState, snapshot, useStore } from '../store';
 import { toISODate } from './dates';
 
+// kept from the original name so older backups still restore
 const MAGIC = 'buddy-tracker-backup';
 
 export async function exportBackup(): Promise<void> {

@@ -199,6 +199,7 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
       resetLibrary: () => set({ ingredients: DEFAULT_INGREDIENTS, supplements: DEFAULT_SUPPLEMENTS, templates: PROTOCOL_TEMPLATES }),
     }),
     {
+      // storage key kept from the original name so existing installs keep their data
       name: 'buddy-tracker-data',
       version: SCHEMA_VERSION,
       storage: createJSONStorage(() => AsyncStorage),
