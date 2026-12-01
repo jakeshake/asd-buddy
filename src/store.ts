@@ -16,6 +16,7 @@ import {
   ProtocolRun,
   ProtocolTemplate,
   Recipe,
+  RecipeItem,
   RegimenItem,
   SleepEntry,
   Supplement,
@@ -41,6 +42,12 @@ export interface DataState {
   runs: ProtocolRun[];
   activeRunId?: string;
   labs: LabResult[];
+  /** supplements given every day outside of logged smoothies (ingredient + units per day) */
+  dailyStack: RecipeItem[];
+  /** saved smoothies counted in the "planned day" totals */
+  dailyRecipeIds: string[];
+  /** version of the built-in library this data was last refreshed with */
+  libraryVersion?: number;
 }
 
 type Collection = 'sleep' | 'vitals' | 'bowel' | 'checkIns' | 'intake' | 'recipes' | 'labs' | 'ingredients' | 'supplements';
@@ -59,6 +66,8 @@ interface Actions {
   endRun: (id: string) => void;
   toggleDose: (runId: string, date: ISODate, doseId: string) => void;
   setOverride: (runId: string, date: ISODate, value: 'on' | 'off' | null) => void;
+  setDailyStack: (items: RecipeItem[]) => void;
+  setDailyRecipeIds: (ids: string[]) => void;
   replaceAll: (data: DataState) => void;
   resetLibrary: () => void;
 }
@@ -82,24 +91,51 @@ export const initialData = (): DataState => ({
   templates: PROTOCOL_TEMPLATES,
   runs: [],
   labs: [],
+  dailyStack: [],
+  dailyRecipeIds: [],
+  libraryVersion: LIBRARY_VERSION,
 });
 
 /** Add any built-in library items that are missing (new app versions ship more). */
+/** Bump when built-in library items change; unedited built-ins are then refreshed on load. */
+export const LIBRARY_VERSION = 2;
+
+/** Built-in ingredient ids that were replaced: old id -> new id. */
+const RENAMED_INGREDIENTS: Record<string, string> = { qneeds: 'jarrow-ubiquinol' };
+
+/** Add missing built-ins, refresh unedited built-ins after a library update, and migrate renamed ids. */
 export function withDefaults(d: DataState): DataState {
-  const addMissing = <T extends { id: string }>(have: T[], defaults: T[]) => {
-    const ids = new Set(have.map((x) => x.id));
-    return [...have, ...defaults.filter((x) => !ids.has(x.id))];
+  const refresh = ((d.libraryVersion ?? 1) as number) < LIBRARY_VERSION;
+  const merge = <T extends { id: string; custom?: boolean; edited?: boolean }>(
+    have: T[],
+    defaults: T[],
+    renamed: Record<string, string> = {},
+  ) => {
+    const defById = new Map(defaults.map((x) => [x.id, x]));
+    const kept = have
+      .filter((x) => !(refresh && renamed[x.id] && !x.custom && !x.edited))
+      .map((x) => (refresh && !x.custom && !x.edited && defById.has(x.id) ? defById.get(x.id)! : x));
+    const ids = new Set(kept.map((x) => x.id));
+    return [...kept, ...defaults.filter((x) => !ids.has(x.id))];
   };
+  const remap = (id: string) => (refresh ? (RENAMED_INGREDIENTS[id] ?? id) : id);
+  const base = { ...initialData(), ...d };
   return {
-    ...initialData(),
-    ...d,
-    ingredients: addMissing(d.ingredients ?? [], DEFAULT_INGREDIENTS).map((i) => {
+    ...base,
+    libraryVersion: LIBRARY_VERSION,
+    ingredients: merge(d.ingredients ?? [], DEFAULT_INGREDIENTS, RENAMED_INGREDIENTS).map((i) => {
       // older backups: fill in gut-load estimates the parent hasn't set yet
       const def = !i.gi ? DEFAULT_INGREDIENTS.find((x) => x.id === i.id) : undefined;
       return def?.gi ? { ...i, gi: def.gi, category: i.category ?? def.category } : i;
     }),
-    supplements: addMissing(d.supplements ?? [], DEFAULT_SUPPLEMENTS),
-    templates: addMissing(d.templates ?? [], PROTOCOL_TEMPLATES),
+    supplements: merge(d.supplements ?? [], DEFAULT_SUPPLEMENTS),
+    templates: merge(d.templates ?? [], PROTOCOL_TEMPLATES),
+    recipes: base.recipes.map((r) => ({ ...r, items: r.items.map((it) => ({ ...it, ingredientId: remap(it.ingredientId) })) })),
+    dailyStack: base.dailyStack.map((it) => ({ ...it, ingredientId: remap(it.ingredientId) })),
+    intake: base.intake.map((e) => ({
+      ...e,
+      items: e.items.map((it) => (it.ingredientId ? { ...it, ingredientId: remap(it.ingredientId) } : it)),
+    })),
   };
 }
 
@@ -157,6 +193,8 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
         else delete overrides[date];
         get().updateRun(runId, { overrides });
       },
+      setDailyStack: (items) => set({ dailyStack: items }),
+      setDailyRecipeIds: (ids) => set({ dailyRecipeIds: ids }),
       replaceAll: (data) => set({ ...withDefaults(data), schemaVersion: SCHEMA_VERSION }),
       resetLibrary: () => set({ ingredients: DEFAULT_INGREDIENTS, supplements: DEFAULT_SUPPLEMENTS, templates: PROTOCOL_TEMPLATES }),
     }),

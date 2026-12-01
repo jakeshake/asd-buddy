@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Button, DateTimeField, Field, NumberField, P, Screen } from '../components/ui';
-import { ageGroupFor } from '../data/nutrients';
+import { Button, DateTimeField, Field, NumberField, P, Screen, Label, Segmented } from '../components/ui';
+import { lifeStageFor, STAGE_LABEL } from '../data/nutrients';
 import { toISODate } from '../lib/dates';
 import { useStore } from '../store';
 
@@ -12,6 +12,7 @@ export default function Profile() {
   const [birth, setBirth] = useState(profile.birthDate ? new Date(profile.birthDate + 'T12:00:00') : undefined);
   const [weight, setWeight] = useState(profile.weightLb);
   const [notes, setNotes] = useState(profile.notes ?? '');
+  const [sex, setSex] = useState<'male' | 'female' | undefined>(profile.sex);
   const [goal, setGoal] = useState<number | undefined>(profile.sleepGoalH ?? 11);
 
   return (
@@ -23,11 +24,22 @@ export default function Profile() {
         <Button kind="secondary" title="Add birth date" onPress={() => setBirth(new Date(new Date().getFullYear() - 4, 0, 1))} />
       )}
       <P sub small>
-        Birth date sets the age group used for daily nutrient needs ({ageGroupFor(birth ? toISODate(birth) : undefined)} years).
+        Birth date and sex set the reference values used for daily nutrient needs (now:{' '}
+        {STAGE_LABEL[lifeStageFor(birth ? toISODate(birth) : undefined, sex)]}).
       </P>
+      <Label>Sex (nutrient needs differ from age 9)</Label>
+      <Segmented
+        value={sex ?? 'unset'}
+        onChange={(v) => setSex(v === 'unset' ? undefined : v)}
+        options={[
+          { value: 'male', label: 'Boy' },
+          { value: 'female', label: 'Girl' },
+          { value: 'unset', label: 'Not set' },
+        ]}
+      />
       <NumberField label="Weight (lb)" value={weight} onChange={setWeight} />
       <P sub small>
-        Used to calculate mg/kg ranges in the supplement library. Logging a weight under Vitals updates this.
+        Used for the protein RDA and the mg/kg ranges (carnitine, CoQ10, PQQ, folinic acid). Logging a weight under Vitals updates this.
       </P>
       <NumberField label="Nightly sleep goal (hours)" value={goal} onChange={setGoal} />
       <P sub small>
@@ -47,6 +59,7 @@ export default function Profile() {
             name: name.trim(),
             birthDate: birth ? toISODate(birth) : undefined,
             weightLb: weight,
+            sex,
             sleepGoalH: goal,
             notes: notes.trim() || undefined,
           });

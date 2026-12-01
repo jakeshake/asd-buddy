@@ -31,6 +31,8 @@ home server.
 | **Food log** | ~40 everyday foods by category with portion sizes (¼× – 3×), plus your own foods with a gut score. |
 | **Daily check-in** | Mood plus tags such as meltdown, stimming, red ears, rash, possible die-off, new words. |
 | **Smoothie builder** | Foods (USDA values) and supplement powders/drops (label values). Totals ~38 nutrients against age-based RDA/AI and upper limits. Save recipes and log them, so they count toward daily totals and the trigger finder. Custom ingredients. |
+| **Daily totals** | Adds up every vitamin, mineral and nutraceutical for a planned day (daily supplements + chosen smoothies) or for today as logged. Each nutrient shows the amount, % or multiple of the RDA/AI, how far it is over the RDA, and whether it's over the upper limit (UL) — with supplement-only ULs (magnesium, niacin, vitamin E) and the folic-acid-only folate UL applied correctly. Tap a nutrient to see which products it comes from. Weight-based therapeutic ranges for carnitine, CoQ10 and PQQ. |
+| **Reference values** | Full DRI table (RDA/AI and UL) for 0–6 mo through adults, split by sex from age 9, for ~35 nutrients; protein RDA from body weight. |
 | **Supplement library** | ~30 supplements with product, serving, target range, week-by-week titration tables, what to watch for, and tips. mg/kg ranges are calculated from the child's weight. |
 | **Daily supplements** | Pick supplements and start dates; the AM/PM dose steps up automatically each titration week. |
 | **Protocol runner** | Templates with phases, continuous or pulse (e.g. 1 ON / 2 OFF) schedules, per-day titration, dose times, spacing rules, milestones and lab markers. Day-by-day checklist, manual ON/OFF override, adherence, and local notifications at each dose time. |

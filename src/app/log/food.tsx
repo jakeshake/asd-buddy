@@ -43,7 +43,17 @@ export default function FoodForm() {
   }, [s.intake]);
 
   const byId = Object.fromEntries(s.ingredients.map((i) => [i.id, i]));
-  const matches = q.trim() ? foods.filter((f) => f.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 12) : [];
+  const nq = q.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const matches = nq
+    ? foods
+        .filter((f) =>
+          f.name
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '')
+            .includes(nq),
+        )
+        .slice(0, 12)
+    : [];
   const ORDER = [
     'My foods',
     'Fruit',

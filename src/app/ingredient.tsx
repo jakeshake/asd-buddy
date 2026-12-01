@@ -76,6 +76,7 @@ export default function IngredientForm() {
       category: existing?.category ?? (kind === 'food' ? 'My foods' : undefined),
       source: existing?.source ?? 'Custom',
       custom: existing ? existing.custom : true,
+      edited: existing && !existing.custom ? true : undefined,
     });
     router.back();
   };

@@ -7,7 +7,7 @@ import titration from './titration.generated.json';
 
 const WEIGHT_RULES: Record<string, Supplement['weightRule'] & { category: string }> = {
   'acetyl-l-carnitine-alcar': { minMgPerKg: 50, maxMgPerKg: 100, label: 'ALCAR per day', category: 'Mitochondrial' },
-  'coq10-q-needs': { minMgPerKg: 10, maxMgPerKg: 10, label: 'CoQ10 per dose (×2 daily)', category: 'Mitochondrial' },
+  'coq10-q-needs': { minMgPerKg: 10, maxMgPerKg: 10, label: 'ubiquinol per dose, twice daily', category: 'Mitochondrial' },
   pqq: { minMgPerKg: 0.2, maxMgPerKg: 0.3, label: 'PQQ per day', category: 'Mitochondrial' },
   'folinic-acid': { minMgPerKg: 0.5, maxMgPerKg: 2.0, label: 'Folinic acid per day (Rx)', category: 'Folate' },
 };
@@ -23,10 +23,65 @@ const CATEGORY: Record<string, string> = {
   'spectrum-needs': 'Foundation',
 };
 
+/** Product changes since the guide was exported (the family's current brands). */
+const PATCHES: Record<string, Partial<Supplement>> = {
+  'coq10-q-needs': {
+    name: 'CoQ10 — Ubiquinol (Jarrow QH-absorb)',
+    product: 'Jarrow Formulas Ubiquinol QH-absorb, 100 mg softgels',
+    serving: '1 softgel = 100 mg ubiquinol (Kaneka QH)',
+    fromMultivitamin: '62.5 mg CoQ10 per scoop of Spectrum Needs (187.5 mg in 3 scoops)',
+    tips: [
+      'Ubiquinol is the reduced (active) form of CoQ10 and is better absorbed than ubiquinone',
+      'Give with a meal that has some fat',
+      'Target blood CoQ10 level: ≥3–4 mg/L',
+      'Give the afternoon dose before 3 pm to avoid sleep issues',
+      'Softgels can be pierced and squeezed into food; small particles inside are normal',
+    ],
+  },
+  'omega-3s-fish-oil': {
+    name: "Omega-3s — Barlean's Omega Swirl",
+    product: "Barlean's Omega Swirl (citrus), optionally with a Nordic Naturals DHA softgel",
+    tips: [
+      "Barlean's mixes well into smoothies (citrus flavor)",
+      'Nordic Naturals DHA (adult) or DHA Xtra adds concentrated DHA — see their own entries',
+      'Give with a meal that contains fat',
+      'DHA is a structural fat in myelin and neuronal membranes',
+    ],
+  },
+  'spectrum-needs': {
+    name: 'Spectrum Needs',
+    serving: '2 heaping scoops (4.4 g) = 1 label serving',
+    tips: [
+      'Weight-based dosing (Dr. Boles): 22–44 lb 3 scoops/day · 44–66 lb 4 · 66–88 lb 5 · 88–110 lb 6, split AM/PM',
+      'Start at about half and ramp up over several days',
+      'Mixes into smoothies — mild lemon or berry taste',
+      'Contains no calcium beyond 15 mg/scoop by design; check calcium in Daily totals',
+      'Folate is methylfolate + folinic acid (not folic acid)',
+    ],
+  },
+};
+
+/** Supplement → ingredient with its nutrient panel. */
+const INGREDIENT_LINK: Record<string, string> = {
+  'spectrum-needs': 'spectrum-needs',
+  'coq10-q-needs': 'jarrow-ubiquinol',
+  'omega-3s-fish-oil': 'barleans',
+  'acetyl-l-carnitine-alcar': 'alcar',
+  'bodybio-pc-phospholipids': 'bodybio-pc',
+  'bodybio-balance-oil': 'balance-oil',
+  butyrate: 'sunbutyrate',
+  'vitamin-d3-k2': 'd3k2-drops',
+  'methyl-b12': 'b12-drops',
+  'calcium-citrate': 'calcium-citrate',
+  'nordic-dha-adult': 'nordic-dha-adult',
+  'nordic-dha-xtra': 'nordic-dha',
+};
+
 const fromGuide: Supplement[] = (titration as Supplement[]).map((s) => {
   const rule = WEIGHT_RULES[s.id];
   return {
     ...s,
+    ...PATCHES[s.id],
     category: rule?.category ?? CATEGORY[s.id] ?? 'Other',
     weightRule: rule ? { minMgPerKg: rule.minMgPerKg, maxMgPerKg: rule.maxMgPerKg, label: rule.label } : undefined,
   };
@@ -117,9 +172,27 @@ const extras: Supplement[] = [
     'Beneficial yeast — survives antimicrobials, so it can run through the whole protocol',
   ]),
   simple('culturelle-lgg', 'Culturelle (L. rhamnosus GG)', 'Gut', 'Culturelle Kids', '1 packet', ['Give in cool (not hot) food or drink']),
+  simple(
+    'nordic-dha-adult',
+    'Nordic Naturals DHA (adult)',
+    'Lipids & myelin',
+    'Nordic Naturals DHA, strawberry softgels',
+    '2 softgels = 205 mg EPA + 480 mg DHA',
+    ['Adult formula — ask your clinician how many softgels for your child', 'Softgels can be pierced and squeezed into a smoothie'],
+  ),
+  simple(
+    'nordic-dha-xtra',
+    'Nordic Naturals DHA Xtra',
+    'Lipids & myelin',
+    'Nordic Naturals DHA Xtra softgels',
+    '2 softgels = 410 mg EPA + 960 mg DHA',
+    ['Twice the DHA per softgel of the regular DHA formula', 'Freezing softgels can reduce fishy burps'],
+  ),
   simple('accentrate', 'LPC-DHA/EPA (Accentrate)', 'Lipids & myelin', 'Accentrate', 'per label', [
     'Lysophosphatidylcholine form of omega-3 (uses the Mfsd2a transporter)',
   ]),
 ];
 
-export const DEFAULT_SUPPLEMENTS: Supplement[] = [...fromGuide, ...extras].sort((a, b) => a.name.localeCompare(b.name));
+export const DEFAULT_SUPPLEMENTS: Supplement[] = [...fromGuide, ...extras]
+  .map((s) => (INGREDIENT_LINK[s.id] ? { ...s, ingredientId: INGREDIENT_LINK[s.id] } : s))
+  .sort((a, b) => a.name.localeCompare(b.name));

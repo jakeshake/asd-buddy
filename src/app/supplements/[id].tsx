@@ -1,8 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Button, Card, DateTimeField, Field, H1, H2, P, Pill, Screen } from '../../components/ui';
+import { Button, Card, DateTimeField, Field, H1, H2, P, Pill, Screen, Row } from '../../components/ui';
+import { NUTRIENT_BY_ID } from '../../data/nutrients';
 import { formatDay, toISODate } from '../../lib/dates';
+import { fmtNum } from '../../lib/nutrition';
 import { regimenToday, weightRange } from '../../lib/regimen';
 import { useStore } from '../../store';
 import { colors, space } from '../../theme';
@@ -16,6 +18,8 @@ export default function SupplementDetail() {
   const [editing, setEditing] = useState(edit === '1');
   const [start, setStart] = useState(new Date());
   if (!sup) return null;
+  const ing = sup.ingredientId ? s.ingredients.find((i) => i.id === sup.ingredientId) : undefined;
+  const inStack = ing ? s.dailyStack.find((x) => x.ingredientId === ing.id) : undefined;
   const range = weightRange(sup, s.profile.weightLb);
   const today = toISODate();
   const now = reg ? regimenToday(reg, sup, today, s.profile.weightLb) : null;
@@ -94,6 +98,44 @@ export default function SupplementDetail() {
         </Card>
       )}
 
+      {ing && (
+        <Card>
+          <H2>Per {ing.unit}</H2>
+          <Row wrap gap={1.5}>
+            {Object.entries(ing.perUnit)
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <Pill
+                  key={k}
+                  text={`${NUTRIENT_BY_ID[k]?.name ?? k} ${fmtNum(v!)} ${NUTRIENT_BY_ID[k]?.unit ?? ''}`}
+                  color={colors.ink}
+                  bg={colors.bg}
+                />
+              ))}
+          </Row>
+          {ing.source ? (
+            <P sub small>
+              {ing.source}
+            </P>
+          ) : null}
+          {inStack ? (
+            <Button
+              small
+              kind="secondary"
+              title={`In Daily totals: ${inStack.amount} ${ing.unit}/day — open`}
+              onPress={() => router.push('/totals')}
+            />
+          ) : (
+            <Button
+              small
+              kind="secondary"
+              title="Count in Daily totals"
+              onPress={() => s.setDailyStack([...s.dailyStack, { ingredientId: ing.id, amount: ing.portions?.[0]?.amount ?? 1 }])}
+            />
+          )}
+        </Card>
+      )}
+
       <Card>
         <H2>Daily supplements</H2>
         {reg?.active ? (
@@ -160,7 +202,14 @@ function EditSupplement({ sup, onDone }: { sup: Supplement; onDone: () => void }
       <Button
         title="Save"
         onPress={() => {
-          s.upsert('supplements', { ...sup, ...f, category: f.category || 'Other', watchFor: lines(f.watchFor), tips: lines(f.tips) });
+          s.upsert('supplements', {
+            ...sup,
+            ...f,
+            edited: sup.custom ? undefined : true,
+            category: f.category || 'Other',
+            watchFor: lines(f.watchFor),
+            tips: lines(f.tips),
+          });
           onDone();
         }}
       />

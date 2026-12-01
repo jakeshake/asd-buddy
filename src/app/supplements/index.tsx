@@ -11,7 +11,8 @@ export default function SupplementLibrary() {
   const regimen = useStore((s) => s.regimen);
   const upsert = useStore((s) => s.upsert);
   const [q, setQ] = useState('');
-  const list = supplements.filter((s) => `${s.name} ${s.product ?? ''} ${s.category ?? ''}`.toLowerCase().includes(q.toLowerCase()));
+  const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const list = supplements.filter((s) => norm(`${s.name} ${s.product ?? ''} ${s.category ?? ''}`).includes(norm(q)));
   const cats = [...new Set(list.map((s) => s.category ?? 'Other'))].sort();
 
   return (

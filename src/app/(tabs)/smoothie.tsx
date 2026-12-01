@@ -19,20 +19,16 @@ import {
   Segmented,
 } from '../../components/ui';
 import { hasNutrients } from '../../data/ingredients';
-import { ageGroupFor, NUTRIENTS } from '../../data/nutrients';
+import { lifeStageFor, NUTRIENTS, STAGE_LABEL } from '../../data/nutrients';
+import { NutrientList } from '../../components/NutrientList';
+import { lbToKg } from '../../lib/regimen';
 import { toISODate, uid } from '../../lib/dates';
-import { addMaps, fmtAmount, Level, nutrientRows, totalsFor } from '../../lib/nutrition';
+import { breakdown, fmtAmount, nutrientRows } from '../../lib/nutrition';
 import { useStore } from '../../store';
 import { colors, space } from '../../theme';
 import { Ingredient, RecipeItem } from '../../types';
 
-const LEVEL_STYLE: Record<Level, { color: string; bg: string; text: string }> = {
-  none: { color: colors.faint, bg: colors.line, text: '—' },
-  low: { color: colors.warn, bg: colors.warnSoft, text: 'Low' },
-  ok: { color: colors.primary, bg: colors.primarySoft, text: 'OK' },
-  high: { color: '#4C8BBF', bg: '#E1EDF7', text: 'High' },
-  aboveUL: { color: colors.danger, bg: colors.dangerSoft, text: 'Above UL' },
-};
+const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export default function Smoothie() {
   const s = useStore();
@@ -43,15 +39,18 @@ export default function Smoothie() {
   const [picking, setPicking] = useState(false);
   const [filter, setFilter] = useState('');
   const [kind, setKind] = useState<'food' | 'supplement'>('food');
-  const [scope, setScope] = useState<'recipe' | 'day'>('recipe');
   const [showAll, setShowAll] = useState(false);
 
-  const age = ageGroupFor(s.profile.birthDate);
-  const recipeTotals = totalsFor(items, byId);
-  const today = toISODate();
-  const loggedToday = addMaps(...s.intake.filter((i) => toISODate(new Date(i.ts)) === today).map((i) => i.nutrients));
-  const totals = scope === 'recipe' ? recipeTotals : addMaps(loggedToday, recipeTotals);
-  const rows = nutrientRows(totals, age, showAll).filter((r) => showAll || r.amount > 0);
+  const stage = lifeStageFor(s.profile.birthDate, s.profile.sex);
+  const weightKg = s.profile.weightLb ? lbToKg(s.profile.weightLb) : undefined;
+  const bd = breakdown(
+    items.map((i) => ({ ...i, source: '' })),
+    byId,
+  );
+  const recipeTotals = bd.total;
+  const rows = nutrientRows(recipeTotals, stage, { includeEmpty: showAll, weightKg, supplemental: bd.supplemental }).filter(
+    (r) => showAll || r.amount > 0,
+  );
 
   const add = (ing: Ingredient) => {
     const amount = ing.portions?.[0]?.amount ?? 1;
@@ -85,7 +84,7 @@ export default function Smoothie() {
   };
 
   const candidates = s.ingredients
-    .filter((i) => i.kind === kind && hasNutrients(i) && i.name.toLowerCase().includes(filter.toLowerCase()))
+    .filter((i) => i.kind === kind && hasNutrients(i) && norm(i.name).includes(norm(filter)))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
@@ -189,54 +188,11 @@ export default function Smoothie() {
       </Card>
 
       <Card>
-        <H2>Nutrients</H2>
-        <Segmented
-          value={scope}
-          onChange={setScope}
-          options={[
-            { value: 'recipe', label: 'This smoothie' },
-            { value: 'day', label: 'Today incl. logged' },
-          ]}
-        />
+        <H2 right={<Button small kind="ghost" title="Daily totals →" onPress={() => router.push('/totals')} />}>This smoothie</H2>
         <P sub small>
-          % of daily need for ages {age} (set birth date in More → Child profile). "Above UL" means above the tolerable upper intake level
-          for that age — therapeutic protocols sometimes go over on purpose, so check with your clinician.
+          Compared with daily needs for {STAGE_LABEL[stage]}. Tap a nutrient for details. Daily totals adds up everything given in a day.
         </P>
-        {rows.length === 0 && <Empty text="Nothing to total yet." />}
-        {(['Macros', 'Vitamins', 'Minerals', 'Fats & lipids', 'Other'] as const).map((g) => {
-          const gr = rows.filter((r) => r.group === g);
-          if (!gr.length) return null;
-          return (
-            <View key={g} style={{ gap: space(2) }}>
-              <Label>{g}</Label>
-              {gr.map((r) => {
-                const st = LEVEL_STYLE[r.level];
-                return (
-                  <View key={r.id} style={{ gap: 3 }}>
-                    <Row style={{ justifyContent: 'space-between' }}>
-                      <Text style={{ color: colors.ink, flex: 1 }}>{r.name}</Text>
-                      <Text style={{ color: colors.sub, fontSize: 13 }}>
-                        {fmtAmount(r.amount)} {r.unit}
-                        {r.pctRda !== undefined ? ` · ${Math.round(r.pctRda)}%` : ''}
-                      </Text>
-                      {r.rda !== undefined || r.ul !== undefined ? (
-                        <View style={{ marginLeft: 6 }}>
-                          <Pill text={st.text} color={st.color} bg={st.bg} />
-                        </View>
-                      ) : null}
-                    </Row>
-                    {r.rda !== undefined && <Progress pct={r.pctRda ?? 0} color={st.color} height={5} />}
-                    {r.level === 'aboveUL' && r.ulNote ? (
-                      <P sub small>
-                        {r.ulNote}
-                      </P>
-                    ) : null}
-                  </View>
-                );
-              })}
-            </View>
-          );
-        })}
+        {rows.length === 0 ? <Empty text="Nothing to total yet." /> : <NutrientList rows={rows} contributions={bd.contributions} />}
         <Button
           small
           kind="ghost"

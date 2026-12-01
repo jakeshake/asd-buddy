@@ -5,7 +5,8 @@ import { DoseList, PulseStrip } from '../../components/DoseList';
 import { RegimenChecklist } from '../../components/RegimenChecklist';
 import { Button, Card, Chip, H2, P, Pill, Progress, Row, Screen, Stat, Tile, ZoneMeter } from '../../components/ui';
 import { MOODS } from '../../data/labels';
-import { ageGroupFor } from '../../data/nutrients';
+import { lifeStageFor } from '../../data/nutrients';
+import { lbToKg } from '../../lib/regimen';
 import { addDays, formatClock, formatDay, toISODate, uid } from '../../lib/dates';
 import { giStatus, isStool, LOAD_THRESHOLDS } from '../../lib/gi';
 import { sleepStats } from '../../lib/insights';
@@ -42,9 +43,9 @@ export default function Today() {
   const leaksToday = bowelToday.length - stoolsToday.length;
   const checkIn = s.checkIns.find((c) => c.date === today);
   const intakeToday = s.intake.filter((i) => toISODate(new Date(i.ts)) === today);
-  const nutrients = nutrientRows(addMaps(...intakeToday.map((i) => i.nutrients)), ageGroupFor(s.profile.birthDate)).filter((r) =>
-    ['protein', 'fiber', 'folate', 'iron', 'calcium', 'vitD'].includes(r.id),
-  );
+  const nutrients = nutrientRows(addMaps(...intakeToday.map((i) => i.nutrients)), lifeStageFor(s.profile.birthDate, s.profile.sex), {
+    weightKg: s.profile.weightLb ? lbToKg(s.profile.weightLb) : undefined,
+  }).filter((r) => ['protein', 'fiber', 'folate', 'iron', 'calcium', 'vitD'].includes(r.id));
   const lastRecipe = s.recipes[0];
 
   const repeatSmoothie = () => {
@@ -212,7 +213,7 @@ export default function Today() {
       </Card>
 
       <Card>
-        <H2 right={<Button small kind="ghost" title="Smoothie →" onPress={() => router.push('/smoothie')} />}>Nutrition today</H2>
+        <H2 right={<Button small kind="ghost" title="Daily totals →" onPress={() => router.push('/totals')} />}>Nutrition today</H2>
         {intakeToday.every((i) => !Object.keys(i.nutrients).length) ? (
           <P sub small>
             Log a smoothie to see nutrient totals.

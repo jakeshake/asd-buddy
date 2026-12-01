@@ -61,6 +61,7 @@ export default function RootLayout() {
         <Stack.Screen name="protocol/guide" options={{ title: 'Protocol guide' }} />
         <Stack.Screen name="profile" options={{ title: 'Child profile' }} />
         <Stack.Screen name="data" options={{ title: 'Backup & export' }} />
+        <Stack.Screen name="totals" options={{ title: 'Daily totals' }} />
         <Stack.Screen name="ingredient" options={{ title: 'Ingredient', presentation: 'modal' }} />
       </Stack>
     </SafeAreaProvider>

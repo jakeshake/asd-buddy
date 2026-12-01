@@ -6,6 +6,8 @@ export type ISODateTime = string; // full ISO timestamp
 export interface ChildProfile {
   name: string;
   birthDate?: ISODate;
+  /** used for DRI values from age 9 */
+  sex?: 'male' | 'female';
   weightLb?: number;
   /** nightly sleep goal in hours */
   sleepGoalH?: number;
@@ -104,6 +106,8 @@ export interface Ingredient {
   category?: string;
   source?: string;
   custom?: boolean;
+  /** a built-in item the parent changed (kept when the library updates) */
+  edited?: boolean;
 }
 
 export interface GiProfile {
@@ -149,6 +153,8 @@ export interface TitrationWeek {
 
 export interface Supplement {
   id: string;
+  /** ingredient with this product's nutrient panel (for daily totals) */
+  ingredientId?: string;
   name: string;
   product?: string | null;
   serving?: string | null;
@@ -162,6 +168,8 @@ export interface Supplement {
   /** optional weight-based range used to compute per-child amounts */
   weightRule?: { minMgPerKg: number; maxMgPerKg: number; label?: string };
   custom?: boolean;
+  /** a built-in item the parent changed (kept when the library updates) */
+  edited?: boolean;
 }
 
 export interface RegimenItem {

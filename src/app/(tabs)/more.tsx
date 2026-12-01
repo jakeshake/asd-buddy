@@ -30,6 +30,7 @@ export default function More() {
         href="/profile"
       />
       <Item emoji="💊" title="Daily supplements" sub="What you give each day, with automatic titration by week" href="/regimen" />
+      <Item emoji="🧮" title="Daily totals" sub="Every vitamin and mineral for the day vs RDA and upper limits" href="/totals" />
       <Item emoji="📚" title="Supplement library" sub="Products, titration tables, what to watch for" href="/supplements" />
       <Item emoji="🔎" title="Gut insights" sub="Which foods, supplements and protocol days line up with off stools" href="/insights" />
       <Item emoji="🧪" title="Lab results" sub="Track HPHPA, 4-cresol and other OAT markers" href="/protocol/labs" />
