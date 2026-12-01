@@ -36,7 +36,7 @@ export default function More() {
       <Item emoji="🧪" title="Lab results" sub="Track HPHPA, 4-cresol and other OAT markers" href="/protocol/labs" />
       <Item emoji="💾" title="Backup & export" sub="Save a backup, move phones, export CSV" href="/data" />
       <P sub small style={{ textAlign: 'center', marginTop: 12 }}>
-        Buddy Tracker is a logging tool, not medical advice. Always follow your child's clinician.
+        ASD Buddy is a logging tool, not medical advice. Always follow your child's clinician.
       </P>
     </Screen>
   );

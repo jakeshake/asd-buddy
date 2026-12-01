@@ -1,4 +1,6 @@
-# Buddy Tracker
+<img src="assets/icon.png" width="96" align="right" />
+
+# ASD Buddy
 
 A private, on-device tracker for parents of autistic kids: sleep, vitals, bowel movements, daily check-ins, a smoothie
 nutrient builder, a supplement library with automatic titration, and a timed protocol runner (with ON/OFF pulse days and

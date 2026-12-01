@@ -1,4 +1,4 @@
-// Core data types for Buddy Tracker. Everything is stored on-device.
+// Core data types for ASD Buddy. Everything is stored on-device.
 
 export type ISODate = string; // YYYY-MM-DD (local calendar day)
 export type ISODateTime = string; // full ISO timestamp

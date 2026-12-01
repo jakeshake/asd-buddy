@@ -52,20 +52,20 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME}"
           [[ "$VERSION" == v* ]] || VERSION="build-${GITHUB_RUN_NUMBER}"
-          cp android/app/build/outputs/apk/release/app-release.apk "buddy-tracker-${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "asd-buddy-${VERSION}.apk"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: buddy-tracker-apk
-          path: buddy-tracker-*.apk
+          name: asd-buddy-apk
+          path: asd-buddy-*.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.VERSION }}
-          name: Buddy Tracker ${{ env.VERSION }}
+          name: ASD Buddy ${{ env.VERSION }}
           body: |
             Android build for sideloading. On your phone: download the APK, open it, and allow "Install unknown apps" for your browser when asked.
             Signed with a debug key — fine for testing, not for the Play Store.
-          files: buddy-tracker-*.apk
+          files: asd-buddy-*.apk

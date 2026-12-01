@@ -73,7 +73,7 @@ export default function ProtocolTab() {
     if (on) {
       const ok = await ensurePermission();
       if (!ok) {
-        Alert.alert('Notifications are off', 'Allow notifications for Buddy Tracker in your phone settings to get dose reminders.');
+        Alert.alert('Notifications are off', 'Allow notifications for ASD Buddy in your phone settings to get dose reminders.');
         return;
       }
       s.updateRun(run.id, { remindersEnabled: true });

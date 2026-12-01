@@ -13,7 +13,7 @@ export default function Welcome() {
   return (
     <Screen>
       <View style={{ height: 40 }} />
-      <H1>Buddy Tracker</H1>
+      <H1>ASD Buddy</H1>
       <P sub>
         A private, on-device log for your child's sleep, vitals, gut health, nutrition and supplement protocols — built by a parent, for
         parents.
