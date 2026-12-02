@@ -1,3 +1,4 @@
+import { PLAY } from '../edition';
 import { NutrientRow } from './nutrition';
 
 export interface Flag {
@@ -32,7 +33,7 @@ export function nutrientFlags(rows: NutrientRow[]): Flag[] {
         name: r.name,
         severity: 'over',
         line: `${r.name} is over the upper limit: ${fmt(r.ulCompared ?? r.amount)} ${r.unit} vs ${fmt(r.ul ?? 0)} ${r.unit}.`,
-        tip: TIPS[r.id],
+        tip: PLAY ? undefined : TIPS[r.id],
       });
     } else if (KEY.has(r.id) && r.overRda > 0 && r.rda) {
       out.push({
@@ -40,7 +41,7 @@ export function nutrientFlags(rows: NutrientRow[]): Flag[] {
         name: r.name,
         severity: 'above',
         line: `${r.name} is above the RDA: ${fmt(r.amount)} ${r.unit} vs ${fmt(r.rda)} ${r.unit}${r.ul ? ' (still under the upper limit)' : ''}.`,
-        tip: TIPS[r.id],
+        tip: PLAY ? undefined : TIPS[r.id],
       });
     }
   }

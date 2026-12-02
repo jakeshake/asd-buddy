@@ -121,3 +121,8 @@ If this helps your family, you can [buy me a coffee](https://buymeacoffee.com/ja
 ## License
 
 MIT
+
+## Two editions
+
+- **ASD Buddy** (sideload APK, `.github/workflows/android-apk.yml`): the full app, including the example Clostridia protocol, dose calculators and the supplement guide.
+- **ASD Companion** (Google Play, `.github/workflows/play-aab.yml`): the same code built with `EXPO_PUBLIC_EDITION=play` and `APP_VARIANT=play`. It is a tracker — it never suggests a dose; amounts are typed in by the parent. Own package id (`com.jakeshake.asdcompanion`), no network/notification/storage permissions. Store text, form answers and a privacy policy are in `docs/play-store/`.

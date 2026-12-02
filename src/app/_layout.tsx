@@ -1,3 +1,4 @@
+import { PLAY } from '../edition';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -51,8 +52,9 @@ export default function RootLayout() {
         <Stack.Screen name="log/mood" options={{ title: 'Mood & symptoms', presentation: 'modal' }} />
         <Stack.Screen name="log/food" options={{ title: 'Food', presentation: 'modal' }} />
         <Stack.Screen name="history/[kind]" options={{ title: 'History' }} />
-        <Stack.Screen name="insights" options={{ title: 'Gut insights' }} />
-        <Stack.Screen name="supplements/index" options={{ title: 'Supplement library' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
+        <Stack.Screen name="insights" options={{ title: PLAY ? 'Log patterns' : 'Gut insights' }} />
+        <Stack.Screen name="supplements/index" options={{ title: PLAY ? 'Product library' : 'Supplement library' }} />
         <Stack.Screen name="supplements/[id]" options={{ title: 'Supplement' }} />
         <Stack.Screen name="regimen" options={{ title: 'Daily supplements' }} />
         <Stack.Screen name="protocol/setup" options={{ title: 'Start a protocol' }} />

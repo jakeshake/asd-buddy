@@ -1,3 +1,4 @@
+import { PLAY } from '../edition';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -9,7 +10,7 @@ const MAGIC = 'buddy-tracker-backup';
 
 export async function exportBackup(): Promise<void> {
   const payload = JSON.stringify({ format: MAGIC, exportedAt: new Date().toISOString(), data: snapshot() }, null, 2);
-  const file = new File(Paths.cache, `asd-buddy-backup-${toISODate()}.json`);
+  const file = new File(Paths.cache, `${PLAY ? 'asd-companion' : 'asd-buddy'}-backup-${toISODate()}.json`);
   if (file.exists) file.delete();
   file.create();
   file.write(payload);
@@ -44,7 +45,7 @@ export async function exportCsv(kind: 'sleep' | 'vitals' | 'bowel' | 'checkIns' 
 export function parseBackup(text: string): DataState {
   const parsed = JSON.parse(text);
   if (parsed?.format !== MAGIC || typeof parsed.data !== 'object') {
-    throw new Error('This file is not an ASD Buddy backup.');
+    throw new Error('This file is not a backup from this app.');
   }
   const d = parsed.data as DataState;
   for (const key of ['sleep', 'vitals', 'bowel', 'checkIns', 'intake', 'runs'] as const) {

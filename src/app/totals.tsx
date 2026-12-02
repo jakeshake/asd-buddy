@@ -1,3 +1,4 @@
+import { PLAY } from '../edition';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -148,7 +149,7 @@ export default function DailyTotals() {
 
       {flags.length > 0 && (
         <Card>
-          <H2>Watch list</H2>
+          <H2>{PLAY ? 'Compared with reference values' : 'Watch list'}</H2>
           {flags.map((f) => (
             <View key={f.id} style={{ gap: space(1), paddingVertical: space(1.5), borderTopWidth: 1, borderColor: colors.line }}>
               <Text style={{ color: f.severity === 'over' ? colors.danger : colors.ink, fontWeight: '600' }}>
@@ -162,13 +163,14 @@ export default function DailyTotals() {
       )}
 
       <Card>
-        <H2 right={<Chip label={s.profile.limitMethyl ? '✓ Limiting' : 'Limit methyl'} selected={!!s.profile.limitMethyl} onPress={() => s.setProfile({ limitMethyl: !s.profile.limitMethyl })} />}>
+        <H2 right={<Chip label={s.profile.limitMethyl ? (PLAY ? '✓ Shown' : '✓ Limiting') : PLAY ? 'Show' : 'Limit methyl'} selected={!!s.profile.limitMethyl} onPress={() => s.setProfile({ limitMethyl: !s.profile.limitMethyl })} />}>
           Methyl load
         </H2>
         {!showMethyl ? (
           <P sub small>
-            Turn this on if your clinician advised limiting methyl donors (for example when a gene needs a middle-range methylation level). It lists methylfolate, methyl-B12, choline and
-            creatine from everything above.
+            {PLAY
+              ? 'Optional: lists methylfolate, methyl-B12, choline and creatine from the products you log, if your clinician asked you to keep track of them.'
+              : 'Turn this on if your clinician advised limiting methyl donors (for example when a gene needs a middle-range methylation level). It lists methylfolate, methyl-B12, choline and creatine from everything above.'}
           </P>
         ) : (
           <>
@@ -185,7 +187,7 @@ export default function DailyTotals() {
                 </Text>
               </Row>
             ))}
-            {s.profile.limitMethyl && ml.bypass && (
+            {!PLAY && s.profile.limitMethyl && ml.bypass && (
               <P small style={{ color: colors.danger }}>
                 Methyl forms of folate or B12 are in the plan. They skip the body’s own control over how much methyl it makes. Folinic acid and hydroxo- or adenosyl-B12 let the body
                 add methyl only as needed.

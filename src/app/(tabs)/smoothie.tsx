@@ -1,3 +1,4 @@
+import { PLAY } from '../../edition';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
@@ -135,13 +136,13 @@ export default function Smoothie() {
         </>
       )}
 
-      <Label>Start from a template</Label>
+      {!PLAY && <Label>Start from a template</Label>}
       <Row wrap gap={2}>
-        {SMOOTHIE_PRESETS.map((p) => (
+        {(PLAY ? [] : SMOOTHIE_PRESETS).map((p) => (
           <Chip key={p.id} label={p.name} onPress={() => applyPreset(p)} />
         ))}
       </Row>
-      {SMOOTHIE_PRESETS.some((p) => name === p.name) && (
+      {!PLAY && SMOOTHIE_PRESETS.some((p) => name === p.name) && (
         <P sub small>
           {SMOOTHIE_PRESETS.find((p) => p.name === name)?.description} Amounts are for about a 40 lb child — change any line, remove what you do not use, then save it as your
           own recipe.

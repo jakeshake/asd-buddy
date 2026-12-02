@@ -1,3 +1,4 @@
+import { PLAY } from '../../edition';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Bars, Button, Card, H2, P, Row, Screen } from '../../components/ui';
@@ -60,7 +61,7 @@ export default function LogHub() {
         />
         <Row gap={2}>
           <Button small kind="secondary" title="History" onPress={() => router.push('/history/bowel')} />
-          <Button small kind="secondary" title="Find triggers" onPress={() => router.push('/insights')} />
+          <Button small kind="secondary" title={PLAY ? 'See patterns' : 'Find triggers'} onPress={() => router.push('/insights')} />
         </Row>
       </Card>
 

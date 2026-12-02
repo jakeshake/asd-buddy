@@ -1,3 +1,4 @@
+import { PLAY } from '../../edition';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Button, DateTimeField, Field, Half, Label, NumberField, P, Row, Screen, Segmented } from '../../components/ui';
@@ -73,7 +74,7 @@ export default function VitalsForm() {
         </Half>
       </Row>
       <P sub small>
-        A new weight also updates the profile weight used for mg/kg supplement ranges.
+        {PLAY ? 'A new weight also updates the profile weight used for reference values.' : 'A new weight also updates the profile weight used for mg/kg supplement ranges.'}
       </P>
       <Field label="Notes" value={notes} onChangeText={setNotes} multiline />
       <Button

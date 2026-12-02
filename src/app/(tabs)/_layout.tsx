@@ -1,3 +1,4 @@
+import { PLAY } from '../../edition';
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { Text } from 'react-native';
@@ -27,7 +28,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Today', headerShown: false, tabBarIcon: icon('☀️') }} />
       <Tabs.Screen name="log" options={{ title: 'Log', tabBarIcon: icon('📝') }} />
       <Tabs.Screen name="smoothie" options={{ title: 'Smoothie', tabBarIcon: icon('🥤') }} />
-      <Tabs.Screen name="protocol" options={{ title: 'Protocol', tabBarIcon: icon('🗓️') }} />
+      <Tabs.Screen name="protocol" options={{ title: 'Protocol', tabBarIcon: icon('🗓️'), href: PLAY ? null : undefined }} />
       <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('☰') }} />
     </Tabs>
   );

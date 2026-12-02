@@ -1,3 +1,4 @@
+import { PLAY } from '../edition';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -26,7 +27,7 @@ export default function Regimen() {
       </Card>
       <H2 right={<Button small title="+ Add" onPress={() => router.push('/supplements')} />}>Your supplements</H2>
       <P sub small>
-        Supplements with a titration table step up automatically each week from their start date.
+        {PLAY ? 'Add what your child takes and type the amount your clinician or the product label directs.' : 'Supplements with a titration table step up automatically each week from their start date.'}
       </P>
       {items.map(({ r, sup }) => {
         const t = regimenToday(r, sup, today, s.profile.weightLb);
@@ -59,7 +60,7 @@ export default function Regimen() {
             {editing === sup.id ? (
               <View style={{ gap: 8 }}>
                 <Field
-                  label="Custom dose (replaces the titration table)"
+                  label={PLAY ? 'Amount you give (as directed)' : 'Custom dose (replaces the titration table)'}
                   value={override}
                   onChangeText={setOverride}
                   placeholder="e.g. 1 capsule AM"

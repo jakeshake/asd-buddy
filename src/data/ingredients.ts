@@ -781,7 +781,7 @@ export const SUPPLEMENT_INGREDIENTS: Ingredient[] = [
       { label: '5 mg', amount: 5 },
       { label: '10 mg', amount: 10 },
     ],
-    'Brand-agnostic: enter the milligrams of iron. Use the amount from your label ÷ gummies. Give iron only when labs call for it (ferritin / transferrin saturation).',
+    'Brand-agnostic: enter the milligrams of iron from your label.',
   ),
   supp(
     'copper-gummy',
@@ -793,7 +793,7 @@ export const SUPPLEMENT_INGREDIENTS: Ingredient[] = [
       { label: '0.8 mg', amount: 0.8 },
       { label: '1 mg', amount: 1 },
     ],
-    'Brand-agnostic: enter the milligrams of copper (1 mg = 1,000 mcg). Keep zinc : copper in balance.',
+    'Brand-agnostic: enter the milligrams of copper (1 mg = 1,000 mcg).',
   ),
   supp(
     'mg-glycinate-gummy',

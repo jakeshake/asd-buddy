@@ -1,3 +1,4 @@
+import { PLAY } from '../edition';
 import { LifeStage, NUTRIENTS, NUTRIENT_BY_ID, referenceFor } from '../data/nutrients';
 import { Ingredient, NutrientMap, RecipeItem } from '../types';
 
@@ -98,7 +99,7 @@ export function nutrientRows(totals: NutrientMap, stage: LifeStage, opts: RowOpt
     let level: Level = 'none';
     if (amount > 0) {
       if (overUl > 0) level = 'aboveUL';
-      else if (ref.therapeutic)
+      else if (ref.therapeutic && !PLAY)
         level = amount < ref.therapeutic.min ? 'belowTarget' : amount > ref.therapeutic.max ? 'aboveTarget' : 'inTarget';
       else if (pctRda === undefined) level = 'info';
       else if (pctRda < 50) level = 'low';
@@ -122,7 +123,7 @@ export function nutrientRows(totals: NutrientMap, stage: LifeStage, opts: RowOpt
       ulApplied,
       overUl,
       pctUl: ulApplied && ref.ul ? (ulCompared! / ref.ul) * 100 : undefined,
-      therapeutic: ref.therapeutic,
+      therapeutic: PLAY ? undefined : ref.therapeutic,
       level,
       note: n.note,
     };

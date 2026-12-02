@@ -1,3 +1,4 @@
+import { PLAY } from '../../edition';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Alert, Text, View } from 'react-native';
@@ -8,7 +9,7 @@ import { MOODS } from '../../data/labels';
 import { lifeStageFor } from '../../data/nutrients';
 import { lbToKg } from '../../lib/regimen';
 import { addDays, formatClock, formatDay, toISODate, uid } from '../../lib/dates';
-import { constipationSignal, CONSTIPATION_TIPS, CONSTIPATION_TITLE } from '../../lib/bowelAlert';
+import { constipationSignal, CONSTIPATION_SHORT, CONSTIPATION_TITLE } from '../../lib/bowelAlert';
 import { giStatus, isStool, LOAD_THRESHOLDS } from '../../lib/gi';
 import { sleepStats } from '../../lib/insights';
 import { addMaps, nutrientRows, totalsFor } from '../../lib/nutrition';
@@ -188,14 +189,15 @@ export default function Today() {
         <Card style={{ backgroundColor: colors.warnSoft, borderColor: colors.warnSoft }}>
           <H2>{CONSTIPATION_TITLE}</H2>
           <P>{constipation.text}</P>
-          <P sub small>
-            {CONSTIPATION_TIPS[0]} {CONSTIPATION_TIPS[1]}
-          </P>
-          <P sub small>{CONSTIPATION_TIPS[4]}</P>
+          {CONSTIPATION_SHORT.map((t) => (
+            <P key={t} sub small>
+              {t}
+            </P>
+          ))}
         </Card>
       )}
 
-      {a ? (
+      {PLAY ? null : a ? (
         <ProtocolCard today={today} />
       ) : (
         <Card onPress={() => router.push('/protocol/setup')}>

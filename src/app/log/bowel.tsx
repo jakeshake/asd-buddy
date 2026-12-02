@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { Button, Card, Chip, DateTimeField, Field, Label, P, Row, Screen, Segmented } from '../../components/ui';
 import { BRISTOL } from '../../data/labels';
-import { CONSTIPATION_TIPS, CONSTIPATION_TITLE } from '../../lib/bowelAlert';
+import { CONSTIPATION_SHORT, CONSTIPATION_TIPS, CONSTIPATION_TITLE } from '../../lib/bowelAlert';
 import { uid } from '../../lib/dates';
 import { useStore } from '../../store';
 import { colors, space } from '../../theme';
@@ -54,7 +54,7 @@ export default function BowelForm() {
         : { ...base, kind, bristol, color, size, flags },
     );
     if (kind === 'stool' && bristol <= 2) {
-      Alert.alert(CONSTIPATION_TITLE, `${CONSTIPATION_TIPS[0]}\n\n${CONSTIPATION_TIPS[1]}\n\n${CONSTIPATION_TIPS[4]}`);
+      Alert.alert(CONSTIPATION_TITLE, CONSTIPATION_SHORT.join('\n\n'));
     }
     router.back();
   };

@@ -1,3 +1,4 @@
+import { PLAY } from '../../edition';
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { Bars, Button, Card, DateTimeField, Empty, Field, H2, NumberField, P, Row, Screen } from '../../components/ui';
@@ -25,7 +26,7 @@ export default function Labs() {
 
   return (
     <Screen>
-      <P sub>Record organic acid test (OAT) results to see whether markers are coming down over the protocol.</P>
+      <P sub>{PLAY ? 'Keep a record of results from tests your child’s clinician ordered, so you can see them side by side over time.' : 'Record organic acid test (OAT) results to see whether markers are coming down over the protocol.'}</P>
       {markers.map((m) => {
         const series = labs.filter((l) => l.values[m.key] !== undefined);
         if (!series.length) return null;
@@ -47,7 +48,7 @@ export default function Labs() {
                 })()}
               </P>
             )}
-            {m.note ? (
+            {m.note && !PLAY ? (
               <P sub small>
                 {m.note}
               </P>

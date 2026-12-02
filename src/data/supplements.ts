@@ -1,3 +1,4 @@
+import { PLAY } from '../edition';
 import { Supplement } from '../types';
 import titration from './titration.generated.json';
 
@@ -289,7 +290,26 @@ const extras: Supplement[] = [
   ]),
 ];
 
+/**
+ * Play edition: the library only identifies products. Serving suggestions, titration tables, target ranges,
+ * "watch for" and tips are removed, and the parent types in whatever their clinician directs.
+ */
+const trackerOnly = (x: Supplement): Supplement => ({
+  ...x,
+  serving: null,
+  targetRange: null,
+  fromMultivitamin: null,
+  supplementalTarget: null,
+  titration: [],
+  watchFor: [],
+  tips: [],
+  weightRule: undefined,
+  rateEditable: false,
+  clarkAdultMg: undefined,
+});
+
 export const DEFAULT_SUPPLEMENTS: Supplement[] = [...fromGuide, ...extras]
   .map((s) => (RATE_EDITABLE[s.id] ? { ...s, rateEditable: true, unitMg: RATE_EDITABLE[s.id], clarkAdultMg: CLARK_ADULT_MG[s.id] } : s))
   .map((s) => (INGREDIENT_LINK[s.id] ? { ...s, ingredientId: INGREDIENT_LINK[s.id] } : s))
+  .map((s) => (PLAY ? trackerOnly(s) : s))
   .sort((a, b) => a.name.localeCompare(b.name));

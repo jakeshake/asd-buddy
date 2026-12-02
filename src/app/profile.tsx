@@ -1,3 +1,4 @@
+import { PLAY } from '../edition';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, DateTimeField, Field, NumberField, P, Screen, Label, Segmented } from '../components/ui';
@@ -39,7 +40,7 @@ export default function Profile() {
       />
       <NumberField label="Weight (lb)" value={weight} onChange={setWeight} />
       <P sub small>
-        Used for the protein RDA and the mg/kg ranges (carnitine, CoQ10, PQQ, folinic acid). Logging a weight under Vitals updates this.
+        {PLAY ? 'Used to pick the reference values shown in Daily totals. Logging a weight under Vitals updates this.' : 'Used for the protein RDA and the mg/kg ranges (carnitine, CoQ10, PQQ, folinic acid). Logging a weight under Vitals updates this.'}
       </P>
       <NumberField label="Nightly sleep goal (hours)" value={goal} onChange={setGoal} />
       <P sub small>
