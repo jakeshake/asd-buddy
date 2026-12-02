@@ -8,11 +8,14 @@ export function DoseList({
   doses,
   checks,
   onToggle,
+  onEditTime,
   showInstructions = true,
 }: {
   doses: ScheduledDose[];
   checks: Record<string, string>;
   onToggle: (doseId: string) => void;
+  /** lets the parent change the time a dose was given */
+  onEditTime?: (doseId: string) => void;
   showInstructions?: boolean;
 }) {
   const slots = groupByTime(doses);
@@ -32,7 +35,18 @@ export function DoseList({
                 onPress={() => onToggle(d.id)}
                 color={categoryColor[d.category]}
                 title={`${d.name} — ${d.resolvedAmount}`}
-                subtitle={checks[d.id] ? `Given ${formatClock(checks[d.id])}` : showInstructions ? d.instructions : undefined}
+                subtitle={
+                  checks[d.id]
+                    ? `Given ${formatClock(checks[d.id])}`
+                    : [d.shiftNote, showInstructions ? d.instructions : undefined].filter(Boolean).join('\n') || undefined
+                }
+                right={
+                  checks[d.id] && onEditTime ? (
+                    <Text onPress={() => onEditTime(d.id)} style={{ color: colors.primary, fontSize: 12, padding: 4 }}>
+                      Change time
+                    </Text>
+                  ) : undefined
+                }
               />
             ))}
           </View>

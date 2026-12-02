@@ -11,7 +11,9 @@ import { addDays, formatClock, formatDay, toISODate, uid } from '../../lib/dates
 import { giStatus, isStool, LOAD_THRESHOLDS } from '../../lib/gi';
 import { sleepStats } from '../../lib/insights';
 import { addMaps, nutrientRows, totalsFor } from '../../lib/nutrition';
-import { dayStatus, dosesForDate, totalDays, upcomingPattern } from '../../lib/protocolEngine';
+import { childWeight } from '../../lib/dosing';
+import { refreshReminders } from '../../lib/notifications';
+import { dayStatus, scheduleForDate, totalDays, upcomingPattern } from '../../lib/protocolEngine';
 import { activeRun, useStore } from '../../store';
 import { colors, space } from '../../theme';
 
@@ -124,7 +126,7 @@ export default function Today() {
         <Tile emoji="🥤" label="Smoothie" onPress={repeatSmoothie} tint={colors.accentSoft} />
         <Tile emoji="😴" label="Sleep" onPress={() => router.push('/log/sleep')} tint={colors.sleepSoft} />
         <Tile emoji="❤️" label="Vitals" onPress={() => router.push('/log/vitals')} tint={colors.dangerSoft} />
-        <Tile emoji="🙂" label="Check-in" onPress={() => router.push('/log/checkin')} tint={colors.primarySoft} />
+        <Tile emoji="🌱" label="Check-in" onPress={() => router.push('/log/checkin')} tint={colors.primarySoft} />
         <Tile emoji="📈" label="Insights" onPress={() => router.push('/insights')} tint={colors.primarySoft} />
       </Row>
 
@@ -205,10 +207,10 @@ export default function Today() {
           <Text style={{ fontSize: 26 }}>{checkIn ? MOODS[checkIn.mood - 1] : '·'}</Text>
           <View style={{ flex: 1 }}>
             <P sub small>
-              {checkIn ? checkIn.notes || `${checkIn.tags.length} things noted today` : 'No check-in yet today.'}
+              {checkIn ? checkIn.notes || `${checkIn.tags.length} things noted today` : 'No mood logged yet today.'}
             </P>
           </View>
-          <Button small kind="secondary" title={checkIn ? 'Edit' : 'Check in'} onPress={() => router.push('/log/checkin')} />
+          <Button small kind="secondary" title={checkIn ? 'Edit mood' : 'Log mood'} onPress={() => router.push('/log/mood')} />
         </Row>
       </Card>
 
@@ -245,7 +247,7 @@ function ProtocolCard({ today }: { today: string }) {
   const s = useStore();
   const a = activeRun(s)!;
   const status = dayStatus(a.template, a.run, today);
-  const doses = dosesForDate(a.template, a.run, today);
+  const doses = scheduleForDate(a.template, a.run, today, childWeight(s.profile).lb);
   const checks = a.run.checks[today] ?? {};
   const now = new Date();
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -303,7 +305,12 @@ function ProtocolCard({ today }: { today: string }) {
               Due now
             </P>
           )}
-          <DoseList doses={visible} checks={checks} onToggle={(id) => s.toggleDose(a.run.id, today, id)} showInstructions={false} />
+          <DoseList doses={visible} checks={checks} onToggle={(id) => {
+              s.toggleDose(a.run.id, today, id);
+              setTimeout(() => refreshReminders().catch(() => {}), 0);
+            }}
+            showInstructions={false}
+          />
         </>
       ) : (
         <P>All done for today 🎉</P>

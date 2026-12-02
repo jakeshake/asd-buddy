@@ -5,9 +5,14 @@ import { DEFAULT_INGREDIENTS } from './data/ingredients';
 import { PROTOCOL_TEMPLATES } from './data/protocols';
 import { DEFAULT_SUPPLEMENTS } from './data/supplements';
 import { toISODate, uid } from './lib/dates';
+import { runTemplate } from './lib/protocolEngine';
 import {
   BowelEntry,
   CheckInEntry,
+  MilestoneEvent,
+  MilestoneNote,
+  MilestoneProgress,
+  MilestoneState,
   ChildProfile,
   Ingredient,
   IntakeEntry,
@@ -48,9 +53,15 @@ export interface DataState {
   dailyRecipeIds: string[];
   /** version of the built-in library this data was last refreshed with */
   libraryVersion?: number;
+  /** milestone tracker: item id -> status */
+  milestones: Record<string, MilestoneProgress>;
+  milestoneLog: MilestoneEvent[];
+  milestoneNotes: MilestoneNote[];
+  /** "YYYY-MM" -> focus areas written for that month's review */
+  milestoneFocus: Record<string, string>;
 }
 
-type Collection = 'sleep' | 'vitals' | 'bowel' | 'checkIns' | 'intake' | 'recipes' | 'labs' | 'ingredients' | 'supplements';
+type Collection = 'sleep' | 'vitals' | 'bowel' | 'checkIns' | 'intake' | 'recipes' | 'labs' | 'ingredients' | 'supplements' | 'milestoneNotes';
 type ItemOf<K extends Collection> = DataState[K] extends (infer T)[] ? T : never;
 
 interface Actions {
@@ -61,7 +72,8 @@ interface Actions {
   setRegimen: (item: RegimenItem) => void;
   removeRegimen: (supplementId: string) => void;
   toggleRegimenCheck: (date: ISODate, key: string) => void;
-  startRun: (templateId: string, startDate: ISODate) => string;
+  startRun: (templateId: string, startDate: ISODate, opts?: Partial<Pick<ProtocolRun, 'weeks' | 'anchors' | 'leadMin'>>) => string;
+  setDoseTime: (runId: string, date: ISODate, doseId: string, iso: string) => void;
   updateRun: (id: string, patch: Partial<ProtocolRun>) => void;
   endRun: (id: string) => void;
   toggleDose: (runId: string, date: ISODate, doseId: string) => void;
@@ -70,6 +82,8 @@ interface Actions {
   setDailyRecipeIds: (ids: string[]) => void;
   replaceAll: (data: DataState) => void;
   resetLibrary: () => void;
+  setMilestone: (itemId: string, status: MilestoneState | null) => void;
+  setMilestoneFocus: (month: string, text: string) => void;
 }
 
 export const SCHEMA_VERSION = 1;
@@ -94,14 +108,20 @@ export const initialData = (): DataState => ({
   dailyStack: [],
   dailyRecipeIds: [],
   libraryVersion: LIBRARY_VERSION,
+  milestones: {},
+  milestoneLog: [],
+  milestoneNotes: [],
+  milestoneFocus: {},
 });
 
 /** Add any built-in library items that are missing (new app versions ship more). */
 /** Bump when built-in library items change; unedited built-ins are then refreshed on load. */
-export const LIBRARY_VERSION = 2;
+export const LIBRARY_VERSION = 3;
 
 /** Built-in ingredient ids that were replaced: old id -> new id. */
-const RENAMED_INGREDIENTS: Record<string, string> = { qneeds: 'jarrow-ubiquinol' };
+const RENAMED_INGREDIENTS: Record<string, string> = { qneeds: 'jarrow-ubiquinol', 'nordic-dha-adult': 'nordic-dha' };
+/** Built-in supplement ids that were replaced: old id -> new id. */
+const RENAMED_SUPPLEMENTS: Record<string, string> = { 'nordic-dha-adult': 'nordic-dha-xtra' };
 
 /** Add missing built-ins, refresh unedited built-ins after a library update, and migrate renamed ids. */
 export function withDefaults(d: DataState): DataState {
@@ -128,7 +148,8 @@ export function withDefaults(d: DataState): DataState {
       const def = !i.gi ? DEFAULT_INGREDIENTS.find((x) => x.id === i.id) : undefined;
       return def?.gi ? { ...i, gi: def.gi, category: i.category ?? def.category } : i;
     }),
-    supplements: merge(d.supplements ?? [], DEFAULT_SUPPLEMENTS),
+    supplements: merge(d.supplements ?? [], DEFAULT_SUPPLEMENTS, RENAMED_SUPPLEMENTS),
+    regimen: (base.regimen ?? []).map((r) => (refresh && RENAMED_SUPPLEMENTS[r.supplementId] ? { ...r, supplementId: RENAMED_SUPPLEMENTS[r.supplementId] } : r)),
     templates: merge(d.templates ?? [], PROTOCOL_TEMPLATES),
     recipes: base.recipes.map((r) => ({ ...r, items: r.items.map((it) => ({ ...it, ingredientId: remap(it.ingredientId) })) })),
     dailyStack: base.dailyStack.map((it) => ({ ...it, ingredientId: remap(it.ingredientId) })),
@@ -167,8 +188,8 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
         else day[key] = new Date().toISOString();
         set({ regimenChecks: { ...get().regimenChecks, [date]: day } });
       },
-      startRun: (templateId, startDate) => {
-        const run: ProtocolRun = { id: uid(), templateId, startDate, overrides: {}, checks: {}, remindersEnabled: false };
+      startRun: (templateId, startDate, opts) => {
+        const run: ProtocolRun = { id: uid(), templateId, startDate, overrides: {}, checks: {}, remindersEnabled: false, ...opts };
         set({ runs: [run, ...get().runs], activeRunId: run.id });
         return run.id;
       },
@@ -185,6 +206,11 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
         else day[doseId] = new Date().toISOString();
         get().updateRun(runId, { checks: { ...run.checks, [date]: day } });
       },
+      setDoseTime: (runId, date, doseId, iso) => {
+        const run = get().runs.find((r) => r.id === runId);
+        if (!run) return;
+        get().updateRun(runId, { checks: { ...run.checks, [date]: { ...(run.checks[date] ?? {}), [doseId]: iso } } });
+      },
       setOverride: (runId, date, value) => {
         const run = get().runs.find((r) => r.id === runId);
         if (!run) return;
@@ -193,6 +219,14 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
         else delete overrides[date];
         get().updateRun(runId, { overrides });
       },
+      setMilestone: (itemId, status) => {
+        const date = toISODate();
+        const milestones = { ...get().milestones };
+        if (status) milestones[itemId] = { status, since: date };
+        else delete milestones[itemId];
+        set({ milestones, milestoneLog: [...get().milestoneLog, { id: uid(), itemId, status, date }] });
+      },
+      setMilestoneFocus: (month, text) => set({ milestoneFocus: { ...get().milestoneFocus, [month]: text } }),
       setDailyStack: (items) => set({ dailyStack: items }),
       setDailyRecipeIds: (ids) => set({ dailyRecipeIds: ids }),
       replaceAll: (data) => set({ ...withDefaults(data), schemaVersion: SCHEMA_VERSION }),
@@ -227,5 +261,6 @@ export function snapshot(): DataState {
 export function activeRun(s: Pick<DataState, 'runs' | 'activeRunId' | 'templates'>) {
   const run = s.runs.find((r) => r.id === s.activeRunId);
   const template = run ? s.templates.find((t) => t.id === run.templateId) : undefined;
-  return run && template ? { run, template } : null;
+  // `template` is already trimmed/extended to the length the family chose
+  return run && template ? { run, template: runTemplate(template, run), baseTemplate: template } : null;
 }

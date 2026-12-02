@@ -184,9 +184,46 @@ export interface RegimenItem {
 
 export type DoseCategory = 'antimicrobial' | 'binder' | 'probiotic' | 'nutrition' | 'support';
 
+/** How a dose is worked out for a particular child. The numbers are for the reference child and are scaled by body weight. */
+export interface DoseScale {
+  /** singular unit label, e.g. "drop", "cap", "mg" */
+  unit: string;
+  plural?: string;
+  /** amount (or low end of a range) for the reference child at the full dose */
+  ref: number;
+  /** high end of a range */
+  refHigh?: number;
+  /** 'weight' = scale by body weight from the reference child; 'flat' = same for every child */
+  scale: 'weight' | 'flat';
+  /** round to this step (e.g. 1 drop, 0.5 cap, 50 mg) */
+  step: number;
+  /** smallest practical amount */
+  min: number;
+  /** text added after the amount, e.g. " in 4 oz water" */
+  suffix?: string;
+  /** fraction of the full dose by day of phase (titration) */
+  ramp?: { fromDay: number; fraction: number }[];
+}
+
+/** Daily time anchors the schedule is built around (HH:MM, 24 h). */
+export interface ScheduleAnchors {
+  /** when the child wakes up — morning empty-stomach doses start here */
+  wake: string;
+  /** when the evening empty-stomach doses start (at least 2 h after the last snack, before dinner) */
+  eve: string;
+  /** bedtime */
+  bed: string;
+}
+
 export interface DoseItem {
   id: string;
-  time: string; // "HH:MM" 24h
+  time: string; // "HH:MM" 24h — default time (for the default anchors)
+  /** time relative to one of the daily anchors; when set it replaces `time` */
+  rel?: { anchor: 'wake' | 'eve' | 'bed'; min: number };
+  /** weight-scaled dose; when set it replaces `amount` / `titration` */
+  dosing?: DoseScale;
+  /** shopping-list key and product description */
+  shop?: { key: string; name: string; product: string };
   name: string;
   amount: string;
   instructions?: string;
@@ -227,8 +264,17 @@ export interface ProtocolTemplate {
   phases: ProtocolPhase[];
   spacingRules: string[];
   administrationNotes: string[];
-  milestones: { week: number; title: string; detail: string }[];
+  milestones: { week: number; title: string; detail: string; /** only show for these protocol lengths (weeks) */ lengths?: number[] }[];
   labMarkers: LabMarker[];
+  /** protocol lengths (weeks) the family can choose from */
+  lengthOptions?: number[];
+  defaultWeeks?: number;
+  /** what each length means, shown when choosing */
+  lengthNotes?: Record<number, string>;
+  /** equipment and supplies that are not supplements */
+  gear?: string[];
+  /** the reference child the doses were written for */
+  referenceWeightLb?: number;
 }
 
 export interface ProtocolRun {
@@ -240,6 +286,12 @@ export interface ProtocolRun {
   /** checked doses per date -> doseId -> ISO time checked */
   checks: Record<ISODate, Record<string, ISODateTime>>;
   remindersEnabled: boolean;
+  /** notify this many minutes before each dose (default 0) */
+  leadMin?: number;
+  /** protocol length in weeks (defaults to the template's default) */
+  weeks?: number;
+  /** daily time anchors (defaults to wake 07:30, evening 17:00, bed 21:00) */
+  anchors?: ScheduleAnchors;
   endedOn?: ISODate;
 }
 
@@ -248,4 +300,32 @@ export interface LabResult {
   date: ISODate;
   values: Record<string, number>;
   notes?: string;
+}
+
+// ---------- Milestones ----------
+
+export type MilestoneState = 'emerging' | 'mastered';
+
+export interface MilestoneProgress {
+  status: MilestoneState;
+  /** day it was last changed */
+  since: ISODate;
+}
+
+export interface MilestoneEvent {
+  id: string;
+  itemId: string;
+  /** null = cleared */
+  status: MilestoneState | null;
+  date: ISODate;
+}
+
+export interface MilestoneNote {
+  id: string;
+  /** any day in the week the note is for */
+  date: ISODate;
+  wins?: string;
+  support?: string;
+  behaviors?: string;
+  questions?: string;
 }

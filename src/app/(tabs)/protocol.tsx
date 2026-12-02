@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, Switch, Text, View } from 'react-native';
 import { DoseList, PulseStrip } from '../../components/DoseList';
-import { Button, Card, H2, P, Pill, Progress, Row, Screen, Stat } from '../../components/ui';
-import { addDays, formatDay, toISODate } from '../../lib/dates';
-import { cancelProtocolReminders, ensurePermission, scheduleProtocolReminders } from '../../lib/notifications';
-import { adherence, dayStatus, dosesForDate, endDate, totalDays, upcomingPattern } from '../../lib/protocolEngine';
+import { WeightNote } from '../../components/ProtocolPlan';
+import { Button, Card, Chip, DateTimeField, H2, P, Pill, Progress, Row, Screen, Stat } from '../../components/ui';
+import { addDays, formatDay, formatTime12, toISODate } from '../../lib/dates';
+import { childWeight } from '../../lib/dosing';
+import { cancelProtocolReminders, ensurePermission, refreshReminders, scheduleProtocolReminders } from '../../lib/notifications';
+import { adherence, dayStatus, endDate, nextDue, scheduleForDate, totalDays, upcomingPattern, weekDays } from '../../lib/protocolEngine';
 import { activeRun, useStore } from '../../store';
 import { colors, space } from '../../theme';
 
@@ -14,6 +16,8 @@ export default function ProtocolTab() {
   const a = activeRun(s);
   const today = toISODate();
   const [date, setDate] = useState(today);
+  const [editing, setEditing] = useState<{ doseIds: string[]; at: Date } | null>(null);
+  const w = childWeight(s.profile);
 
   if (!a) {
     return (
@@ -57,7 +61,7 @@ export default function ProtocolTab() {
 
   const { run, template } = a;
   const status = dayStatus(template, run, date);
-  const doses = dosesForDate(template, run, date);
+  const doses = scheduleForDate(template, run, date, w.lb);
   const checks = run.checks[date] ?? {};
   const adh = adherence(template, run, today < endDate(template, run) ? today : endDate(template, run));
   const strip = upcomingPattern(template, run, addDays(date, -3), 7).map(({ date: d, status: st }) => ({
@@ -69,6 +73,41 @@ export default function ProtocolTab() {
   const currentWeek = Math.max(0, Math.min(Math.ceil(dayStatus(template, run, today).day / 7), totalDays(template) / 7));
   const nextMilestone = template.milestones.find((m) => m.week >= currentWeek);
 
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const due = date === today && (status.mode === 'pulse' || status.mode === 'continuous') ? nextDue(doses, checks, nowMin) : null;
+  const week = Math.max(1, Math.min(status.week || currentWeek || 1, totalDays(template) / 7));
+  const days = weekDays(template, run, week);
+
+  const afterToggle = () => {
+    // reminders are re-planned from what has actually been given
+    setTimeout(() => {
+      if (activeRun(useStore.getState())?.run.remindersEnabled) refreshReminders().catch(() => {});
+    }, 0);
+  };
+  const toggle = (id: string) => {
+    s.toggleDose(run.id, date, id);
+    afterToggle();
+  };
+  const giveSlot = (ids: string[]) => {
+    for (const id of ids) if (!checks[id]) s.toggleDose(run.id, date, id);
+    afterToggle();
+  };
+  const startEdit = (doseIds: string | string[]) => {
+    const ids = Array.isArray(doseIds) ? doseIds : [doseIds];
+    setEditing({ doseIds: ids, at: new Date(checks[ids[0]] ?? Date.now()) });
+  };
+  const saveEdit = () => {
+    if (!editing) return;
+    for (const id of editing.doseIds) s.setDoseTime(run.id, date, id, editing.at.toISOString());
+    setEditing(null);
+    afterToggle();
+  };
+  const setLead = (m: number) => {
+    s.updateRun(run.id, { leadMin: m });
+    setTimeout(() => refreshReminders().catch(() => {}), 0);
+  };
+
   const toggleReminders = async (on: boolean) => {
     if (on) {
       const ok = await ensurePermission();
@@ -77,7 +116,7 @@ export default function ProtocolTab() {
         return;
       }
       s.updateRun(run.id, { remindersEnabled: true });
-      const n = await scheduleProtocolReminders(template, { ...run, remindersEnabled: true }, s.profile.name);
+      const n = await scheduleProtocolReminders(template, { ...run, remindersEnabled: true }, s.profile.name, w.lb);
       Alert.alert('Reminders on', `${n} reminders scheduled for the next week. They refresh each time you open the app.`);
     } else {
       s.updateRun(run.id, { remindersEnabled: false });
@@ -90,7 +129,7 @@ export default function ProtocolTab() {
     if (run.remindersEnabled)
       setTimeout(() => {
         const fresh = activeRun(useStore.getState());
-        if (fresh) scheduleProtocolReminders(fresh.template, fresh.run, s.profile.name).catch(() => {});
+        if (fresh) scheduleProtocolReminders(fresh.template, fresh.run, s.profile.name, w.lb).catch(() => {});
       }, 0);
   };
 
@@ -122,6 +161,80 @@ export default function ProtocolTab() {
             </P>
           </View>
         )}
+      </Card>
+
+      {due && (
+        <Card style={{ borderColor: colors.primary, borderWidth: 2 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <H2>Next up · {formatTime12(due.time)}</H2>
+            <Pill
+              text={due.inMin > 1 ? `in ${due.inMin >= 90 ? `${Math.round(due.inMin / 6) / 10} h` : `${due.inMin} min`}` : due.inMin >= -1 ? 'now' : `${-due.inMin} min overdue`}
+              color={due.inMin < -1 ? colors.warn : colors.primary}
+              bg={due.inMin < -1 ? colors.warnSoft : colors.primarySoft}
+            />
+          </Row>
+          {due.slot.map((d) => (
+            <View key={d.id}>
+              <Text style={{ fontWeight: '600', color: colors.ink }}>
+                {d.name} — {d.resolvedAmount}
+              </Text>
+              {d.shiftNote ? <Text style={{ color: colors.warn, fontSize: 13 }}>{d.shiftNote}</Text> : null}
+              {d.instructions ? <Text style={{ color: colors.sub, fontSize: 13 }}>{d.instructions}</Text> : null}
+            </View>
+          ))}
+          <Row gap={2}>
+            <Button title="Given now ✓" onPress={() => giveSlot(due.slot.map((d) => d.id))} style={{ flex: 2 }} />
+            <Button
+              kind="secondary"
+              title="Given earlier…"
+              onPress={() => {
+                giveSlot(due.slot.map((d) => d.id));
+                startEdit(due.slot.map((d) => d.id));
+              }}
+              style={{ flex: 1.4 }}
+            />
+          </Row>
+          {due.then && (
+            <P sub small>
+              Then at {formatTime12(due.then.time)}: {due.then.items.map((d) => d.name).join(', ')}
+            </P>
+          )}
+        </Card>
+      )}
+
+      <Card>
+        <H2>Week {week}</H2>
+        <Row gap={1}>
+          {days.map((d) => {
+            const st = d.status;
+            const on = st.mode === 'pulse' ? st.isOn : st.mode === 'continuous';
+            const sel = d.date === date;
+            return (
+              <Pressable
+                key={d.date}
+                onPress={() => setDate(d.date)}
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  paddingVertical: 6,
+                  borderRadius: 8,
+                  backgroundColor: on ? colors.on : '#EEF0F0',
+                  borderWidth: sel ? 2 : 0,
+                  borderColor: colors.ink,
+                }}
+              >
+                <Text style={{ fontSize: 10, color: on ? '#fff' : colors.sub }}>{formatDay(d.date).slice(0, 3)}</Text>
+                <Text style={{ fontSize: 11, fontWeight: '700', color: on ? '#fff' : colors.sub }}>{st.mode === 'pulse' ? (on ? 'ON' : 'OFF') : '●'}</Text>
+                <Text style={{ fontSize: 10, color: on ? '#fff' : colors.sub }}>
+                  {d.given}/{d.due}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </Row>
+        <P sub small>
+          Doses given / due each day. Tap a day to see its checklist.
+        </P>
       </Card>
 
       <Card>
@@ -164,7 +277,17 @@ export default function ProtocolTab() {
             </P>
           </View>
         )}
-        <DoseList doses={doses} checks={checks} onToggle={(id) => s.toggleDose(run.id, date, id)} />
+        <DoseList doses={doses} checks={checks} onToggle={toggle} onEditTime={startEdit} />
+        {editing && (
+          <View style={{ backgroundColor: colors.primarySoft, borderRadius: 10, padding: space(3), gap: space(2) }}>
+            <DateTimeField label="Time given" value={editing.at} onChange={(d) => setEditing({ ...editing, at: d })} mode="time" />
+            <Row gap={2}>
+              <Button small title="Save time" onPress={saveEdit} />
+              <Button small kind="ghost" title="Cancel" onPress={() => setEditing(null)} />
+            </Row>
+          </View>
+        )}
+        <WeightNote lb={w.lb} estimated={w.estimated} assumed={w.assumed} />
       </Card>
 
       <Card>
@@ -172,13 +295,29 @@ export default function ProtocolTab() {
           <View style={{ flex: 1 }}>
             <H2>Dose reminders</H2>
             <P sub small>
-              A notification at each dose time, following the ON/OFF schedule.
+              A reminder for each dose, following the ON/OFF schedule and your daily times.
             </P>
           </View>
           <Switch value={run.remindersEnabled} onValueChange={toggleReminders} trackColor={{ true: colors.primary }} />
         </Row>
+        {run.remindersEnabled && (
+          <View style={{ gap: space(2) }}>
+            <P sub small>
+              Remind me:
+            </P>
+            <Row wrap gap={2}>
+              {[0, 5, 10, 15].map((m) => (
+                <Chip key={m} label={m === 0 ? 'At the time' : `${m} min before`} selected={(run.leadMin ?? 0) === m} onPress={() => setLead(m)} />
+              ))}
+            </Row>
+            <P sub small>
+              Each reminder says what to give and what comes next, skips doses you've already checked off, and moves the binder reminder if something was given late.
+            </P>
+          </View>
+        )}
       </Card>
 
+      <Button kind="secondary" title="Plan & shopping list" onPress={() => router.push('/protocol/plan')} />
       <Row gap={2}>
         <Button kind="secondary" title="Protocol guide" onPress={() => router.push('/protocol/guide')} style={{ flex: 1 }} />
         <Button kind="secondary" title="Lab results" onPress={() => router.push('/protocol/labs')} style={{ flex: 1 }} />

@@ -2,10 +2,11 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Button, Card, DateTimeField, Field, H1, H2, P, Pill, Screen, Row } from '../../components/ui';
-import { NUTRIENT_BY_ID } from '../../data/nutrients';
+import { NutrientList } from '../../components/NutrientList';
+import { lifeStageFor, NUTRIENT_BY_ID, STAGE_LABEL } from '../../data/nutrients';
 import { formatDay, toISODate } from '../../lib/dates';
-import { fmtNum } from '../../lib/nutrition';
-import { regimenToday, weightRange } from '../../lib/regimen';
+import { fmtNum, nutrientRows } from '../../lib/nutrition';
+import { lbToKg, regimenToday, weightRange } from '../../lib/regimen';
 import { useStore } from '../../store';
 import { colors, space } from '../../theme';
 import { Supplement } from '../../types';
@@ -21,6 +22,16 @@ export default function SupplementDetail() {
   const ing = sup.ingredientId ? s.ingredients.find((i) => i.id === sup.ingredientId) : undefined;
   const inStack = ing ? s.dailyStack.find((x) => x.ingredientId === ing.id) : undefined;
   const range = weightRange(sup, s.profile.weightLb);
+  const stage = lifeStageFor(s.profile.birthDate, s.profile.sex);
+  const refPortion = ing?.portions?.[0];
+  const refRows =
+    ing && refPortion
+      ? nutrientRows(
+          Object.fromEntries(Object.entries(ing.perUnit).map(([k, v]) => [k, (v ?? 0) * refPortion.amount])),
+          stage,
+          { weightKg: s.profile.weightLb ? lbToKg(s.profile.weightLb) : undefined },
+        ).filter((r) => r.amount > 0)
+      : [];
   const today = toISODate();
   const now = reg ? regimenToday(reg, sup, today, s.profile.weightLb) : null;
 
@@ -133,6 +144,17 @@ export default function SupplementDetail() {
               onPress={() => s.setDailyStack([...s.dailyStack, { ingredientId: ing.id, amount: ing.portions?.[0]?.amount ?? 1 }])}
             />
           )}
+        </Card>
+      )}
+
+      {ing && refPortion && refRows.length > 0 && (
+        <Card>
+          <H2>RDA check for your child</H2>
+          <P sub small>
+            {refPortion.label} compared with the daily reference for {STAGE_LABEL[stage]}
+            {s.profile.weightLb ? ` at ${s.profile.weightLb} lb` : ' (add a weight in Child profile for per-kg ranges)'}. Daily totals adds everything together.
+          </P>
+          <NutrientList rows={refRows} grouped={false} />
         </Card>
       )}
 

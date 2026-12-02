@@ -20,7 +20,7 @@ const EDIT: Record<Kind, string> = {
   sleep: '/log/sleep',
   vitals: '/log/vitals',
   bowel: '/log/bowel',
-  checkIns: '/log/checkin',
+  checkIns: '/log/mood',
   intake: '/log/food',
 };
 

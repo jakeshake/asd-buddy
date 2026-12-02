@@ -88,7 +88,7 @@ describe('daily totals', () => {
   });
 
   test('Nordic DHA formulas use label values', () => {
-    expect(byId['nordic-dha-adult'].perUnit).toMatchObject({ epa: 102.5, dha: 240 });
+    expect(byId['nordic-dha-adult']).toBeUndefined();
     expect(byId['nordic-dha'].perUnit).toMatchObject({ epa: 205, dha: 480 });
   });
 });
@@ -117,6 +117,6 @@ describe('library migration', () => {
     expect(d.ingredients.find((i) => i.id === 'banana')!.name).toBe('My banana');
     expect(d.recipes[0].items[0].ingredientId).toBe('jarrow-ubiquinol');
     expect(d.supplements.find((s) => s.id === 'coq10-q-needs')!.name).toMatch(/Jarrow/);
-    expect(d.libraryVersion).toBe(2);
+    expect(d.libraryVersion).toBe(3);
   });
 });

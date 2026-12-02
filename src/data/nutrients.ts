@@ -410,6 +410,20 @@ export const NUTRIENTS: NutrientDef[] = [
     group: 'Other',
     therapeutic: { minPerKg: 0.2, maxPerKg: 0.3, label: 'Therapeutic range', source: 'Supplement guide: 0.2–0.3 mg/kg/day' },
   },
+  {
+    id: 'citicoline',
+    name: 'CDP-choline (citicoline)',
+    unit: 'mg',
+    group: 'Other',
+    note: 'No RDA or UL exists for citicoline. About 20% of it is choline, which counts toward the choline intake and upper limit above.',
+  },
+  {
+    id: 'apigenin',
+    name: 'Apigenin',
+    unit: 'mg',
+    group: 'Other',
+    note: 'No RDA or UL exists for apigenin, and there is no established pediatric dose. Ask your clinician.',
+  },
   { id: 'butyrate', name: 'Butyrate', unit: 'mg', group: 'Other' },
   { id: 'glycine', name: 'Glycine', unit: 'mg', group: 'Other' },
 ];

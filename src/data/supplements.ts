@@ -40,12 +40,36 @@ const PATCHES: Record<string, Partial<Supplement>> = {
   },
   'omega-3s-fish-oil': {
     name: "Omega-3s — Barlean's Omega Swirl",
-    product: "Barlean's Omega Swirl (citrus), optionally with a Nordic Naturals DHA softgel",
+    product: "Barlean's Omega Swirl (citrus), optionally with Nordic Naturals DHA Xtra softgels",
     tips: [
       "Barlean's mixes well into smoothies (citrus flavor)",
-      'Nordic Naturals DHA (adult) or DHA Xtra adds concentrated DHA — see their own entries',
+      'Nordic Naturals DHA Xtra adds concentrated DHA — see its own entry',
       'Give with a meal that contains fat',
       'DHA is a structural fat in myelin and neuronal membranes',
+    ],
+  },
+  prodromeglia: {
+    name: 'ProdromeGlia Plasmalogens',
+    serving: '1 softgel = 450 mg; 2 softgels = 900 mg (full adult serving)',
+    targetRange: '1 softgel (450 mg) daily — whole softgels only',
+    supplementalTarget: 'Whole softgels only. Add one softgel at a time, and only with your clinician.',
+    titration: [
+      { week: 1, am: '1 softgel every other day', pm: null, total: '1 softgel (450 mg) per dose, about 3–4 doses this week' },
+      { week: 2, am: '1 softgel', pm: null, total: '1 softgel/day (450 mg) — usual target' },
+      { week: 3, am: '1 softgel', pm: null, total: '1 softgel/day (450 mg)' },
+      { week: 4, am: '1 softgel', pm: null, total: '1 softgel/day (450 mg) — maintenance' },
+    ],
+    watchFor: [
+      'Bio-identical oil; usually very well tolerated',
+      'Greasy stools — go back to every other day',
+      'Make sure fat digestion is supported (lipase/bile) if stools are greasy',
+    ],
+    tips: [
+      'Doses go up in whole softgels (1 → 2). The full adult serving is 2 softgels, so larger children are the ones who may need a second softgel',
+      'Puncture the softgel and mix the contents into a smoothie or yogurt (mild oily taste)',
+      'Give with food for best lipid absorption',
+      'Synergistic with BodyBio PC for myelin repair',
+      'Phase 2 supplement — start after mito stabilization',
     ],
   },
   'spectrum-needs': {
@@ -73,7 +97,10 @@ const INGREDIENT_LINK: Record<string, string> = {
   'vitamin-d3-k2': 'd3k2-drops',
   'methyl-b12': 'b12-drops',
   'calcium-citrate': 'calcium-citrate',
-  'nordic-dha-adult': 'nordic-dha-adult',
+  pqq: 'pqq',
+  'cdp-citicoline': 'cdp-choline',
+  apigenin: 'apigenin',
+  iodine: 'iodine',
   'nordic-dha-xtra': 'nordic-dha',
 };
 
@@ -173,21 +200,32 @@ const extras: Supplement[] = [
   ]),
   simple('culturelle-lgg', 'Culturelle (L. rhamnosus GG)', 'Gut', 'Culturelle Kids', '1 packet', ['Give in cool (not hot) food or drink']),
   simple(
-    'nordic-dha-adult',
-    'Nordic Naturals DHA (adult)',
-    'Lipids & myelin',
-    'Nordic Naturals DHA, strawberry softgels',
-    '2 softgels = 205 mg EPA + 480 mg DHA',
-    ['Adult formula — ask your clinician how many softgels for your child', 'Softgels can be pierced and squeezed into a smoothie'],
-  ),
-  simple(
     'nordic-dha-xtra',
     'Nordic Naturals DHA Xtra',
     'Lipids & myelin',
     'Nordic Naturals DHA Xtra softgels',
-    '2 softgels = 410 mg EPA + 960 mg DHA',
-    ['Twice the DHA per softgel of the regular DHA formula', 'Freezing softgels can reduce fishy burps'],
+    '2 softgels = 410 mg EPA + 960 mg DHA (1,660 mg total omega-3s)',
+    [
+      'Serving size on the label is 2 softgels (45 servings per bottle) — 1 softgel = 205 mg EPA + 480 mg DHA',
+      'Softgels can be pierced and squeezed into a smoothie',
+      'Freezing softgels can reduce fishy burps',
+      'There is no RDA for EPA or DHA — Daily totals just adds them up',
+    ],
   ),
+  simple('cdp-citicoline', 'CDP-choline (citicoline)', 'Neuro support', 'Citicoline capsule or powder', 'per label (capsules are often 250 mg)', [
+    'About 20% of citicoline is choline — it counts toward the choline RDA/UL in Daily totals, together with Spectrum Needs and BodyBio PC',
+    'Give in the morning or early afternoon; late doses can interfere with sleep for some children',
+    'No established pediatric dose — start low and build slowly with your clinician',
+  ], ['Headache, stomach upset, loose stools or trouble sleeping (reduce or move earlier)']),
+  simple('apigenin', 'Apigenin', 'Neuro support', 'Apigenin capsule', 'per label (capsules are often 50 mg)', [
+    'No RDA or UL exists for apigenin and there is no established pediatric dose — ask your clinician',
+    'Often taken in the evening because it can be calming',
+  ], ['Drowsiness or morning grogginess (reduce or stop)']),
+  simple('iodine', 'Iodine', 'Minerals', 'Potassium iodide drops, kelp or iodine tablet', 'per label (micrograms of iodine)', [
+    'Spectrum Needs already supplies 25 mcg iodine per scoop — Daily totals counts all sources against the RDA and upper limit for your child’s age',
+    'Iodine affects the thyroid in both directions (too little and too much). Check thyroid labs with your clinician before going above the RDA',
+    'Read the label for micrograms of iodine, not the weight of the kelp or salt',
+  ], ['Thyroid symptoms, rash or metallic taste (stop and call your clinician)']),
   simple('accentrate', 'LPC-DHA/EPA (Accentrate)', 'Lipids & myelin', 'Accentrate', 'per label', [
     'Lysophosphatidylcholine form of omega-3 (uses the Mfsd2a transporter)',
   ]),

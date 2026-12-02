@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { scheduleProtocolReminders } from '../lib/notifications';
+import { refreshReminders } from '../lib/notifications';
 import { activeRun, useStore } from '../store';
 import { colors } from '../theme';
 
@@ -12,9 +12,7 @@ function useReminderRefresh() {
   useEffect(() => {
     if (!hydrated) return;
     const refresh = () => {
-      const s = useStore.getState();
-      const a = activeRun(s);
-      if (a?.run.remindersEnabled) scheduleProtocolReminders(a.template, a.run, s.profile.name).catch(() => {});
+      refreshReminders().catch(() => {});
     };
     refresh();
     const sub = AppState.addEventListener('change', (st) => st === 'active' && refresh());
@@ -49,7 +47,8 @@ export default function RootLayout() {
         <Stack.Screen name="log/sleep" options={{ title: 'Sleep', presentation: 'modal' }} />
         <Stack.Screen name="log/vitals" options={{ title: 'Vitals', presentation: 'modal' }} />
         <Stack.Screen name="log/bowel" options={{ title: 'Bowel movement', presentation: 'modal' }} />
-        <Stack.Screen name="log/checkin" options={{ title: 'Daily check-in', presentation: 'modal' }} />
+        <Stack.Screen name="log/checkin" options={{ title: 'Check-in: milestones' }} />
+        <Stack.Screen name="log/mood" options={{ title: 'Mood & symptoms', presentation: 'modal' }} />
         <Stack.Screen name="log/food" options={{ title: 'Food', presentation: 'modal' }} />
         <Stack.Screen name="history/[kind]" options={{ title: 'History' }} />
         <Stack.Screen name="insights" options={{ title: 'Gut insights' }} />
@@ -57,6 +56,7 @@ export default function RootLayout() {
         <Stack.Screen name="supplements/[id]" options={{ title: 'Supplement' }} />
         <Stack.Screen name="regimen" options={{ title: 'Daily supplements' }} />
         <Stack.Screen name="protocol/setup" options={{ title: 'Start a protocol' }} />
+ <Stack.Screen name="protocol/plan" options={{ title: 'Plan & shopping list' }} />
         <Stack.Screen name="protocol/labs" options={{ title: 'Lab results' }} />
         <Stack.Screen name="protocol/guide" options={{ title: 'Protocol guide' }} />
         <Stack.Screen name="profile" options={{ title: 'Child profile' }} />

@@ -544,17 +544,6 @@ export const SUPPLEMENT_INGREDIENTS: Ingredient[] = [
     'Label (per tsp)',
   ),
   supp(
-    'nordic-dha-adult',
-    'Nordic Naturals DHA (adult)',
-    'softgel',
-    { epa: 102.5, dha: 240 },
-    [
-      { label: '1 softgel', amount: 1 },
-      { label: '2 softgels', amount: 2 },
-    ],
-    'Label: 2 softgels = 205 mg EPA + 480 mg DHA',
-  ),
-  supp(
     'nordic-dha',
     'Nordic Naturals DHA Xtra',
     'softgel',
@@ -563,7 +552,7 @@ export const SUPPLEMENT_INGREDIENTS: Ingredient[] = [
       { label: '1 softgel', amount: 1 },
       { label: '2 softgels', amount: 2 },
     ],
-    'Label: 2 softgels = 410 mg EPA + 960 mg DHA',
+    'Label (Nordic Naturals DHA Xtra): 2 softgels = 410 mg EPA + 960 mg DHA (1,660 mg total omega-3s, 20 kcal, 2 g fat)',
   ),
   supp(
     'bodybio-pc',
@@ -626,6 +615,55 @@ export const SUPPLEMENT_INGREDIENTS: Ingredient[] = [
     { calcium: 600 },
     [{ label: '1 serving', amount: 1 }],
     'Label (per serving)',
+  ),
+  supp(
+    'pqq',
+    'PQQ (pyrroloquinoline quinone)',
+    'mg',
+    { pqq: 1 },
+    [
+      { label: '2.5 mg', amount: 2.5 },
+      { label: '5 mg', amount: 5 },
+      { label: '10 mg', amount: 10 },
+      { label: '20 mg', amount: 20 },
+    ],
+    'Brand-agnostic: enter the milligrams of PQQ on your product label (capsules are typically 10–20 mg)',
+  ),
+  supp(
+    'cdp-choline',
+    'CDP-choline (citicoline)',
+    'mg',
+    { citicoline: 1, choline: 0.2 },
+    [
+      { label: '125 mg', amount: 125 },
+      { label: '250 mg', amount: 250 },
+      { label: '500 mg', amount: 500 },
+    ],
+    'Brand-agnostic: milligrams of citicoline on your label. Choline is about 20% of citicoline by weight (calculated from the molecular weights).',
+  ),
+  supp(
+    'apigenin',
+    'Apigenin',
+    'mg',
+    { apigenin: 1 },
+    [
+      { label: '25 mg', amount: 25 },
+      { label: '50 mg', amount: 50 },
+    ],
+    'Brand-agnostic: milligrams of apigenin on your label (capsules are typically 50 mg)',
+  ),
+  supp(
+    'iodine',
+    'Iodine (potassium iodide / kelp / drops)',
+    'mcg',
+    { iodine: 1 },
+    [
+      { label: '25 mcg', amount: 25 },
+      { label: '50 mcg', amount: 50 },
+      { label: '100 mcg', amount: 100 },
+      { label: '150 mcg', amount: 150 },
+    ],
+    'Brand-agnostic: micrograms of iodine on your label (not the weight of the whole kelp or salt)',
   ),
 ];
 
