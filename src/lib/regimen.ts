@@ -40,3 +40,12 @@ export function weightRange(s: Supplement, weightLb?: number): string | null {
   const range = lo === hi ? `${f(lo)} mg` : `${f(lo)}–${f(hi)} mg`;
   return `${range}${s.weightRule.label ? ` (${s.weightRule.label})` : ''} at ${weightLb} lb`;
 }
+
+/** A child's daily amount from the parent's own mg/kg/day rate, in mg and in capsules. */
+export function dailyAmount(s: Supplement, weightLb?: number): { mg: number; units: number | null; unitLabel: string } | null {
+  if (!s.weightRule || !weightLb) return null;
+  const mg = s.weightRule.minMgPerKg * lbToKg(weightLb);
+  if (!s.unitMg) return { mg, units: null, unitLabel: '' };
+  const units = Math.round((mg / s.unitMg.mg) * 4) / 4; // nearest quarter capsule
+  return { mg, units, unitLabel: units === 1 ? s.unitMg.one : s.unitMg.many };
+}

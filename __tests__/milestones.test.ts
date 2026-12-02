@@ -31,3 +31,24 @@ describe('milestones', () => {
     expect(weekStart('2026-11-30')).toBe('2026-11-30');
   });
 });
+
+import { DEFAULT_SUPPLEMENTS } from '../src/data/supplements';
+import { DEFAULT_INGREDIENTS } from '../src/data/ingredients';
+import { dailyAmount } from '../src/lib/regimen';
+
+describe('weight-based supplements', () => {
+  const cdp = DEFAULT_SUPPLEMENTS.find((s) => s.id === 'cdp-citicoline')!;
+  test('capsule fraction is worked out from the parent’s own mg/kg rate', () => {
+    const withRate = { ...cdp, weightRule: { minMgPerKg: 5, maxMgPerKg: 5 } };
+    const a = dailyAmount(withRate, 44.09)!; // 20 kg
+    expect(a.mg).toBeCloseTo(100, 0);
+    expect(a.units).toBe(0.25);
+    expect(dailyAmount(cdp, 44)).toBeNull(); // no rate entered -> no suggestion
+  });
+  test('labels match the products', () => {
+    const ing = Object.fromEntries(DEFAULT_INGREDIENTS.map((i) => [i.id, i]));
+    expect(ing.iodine.perUnit.iodine).toBe(62.5); // 250 mcg per 4 drops
+    expect(ing['cdp-choline'].portions!.some((p) => p.amount === 300)).toBe(true);
+    expect(ing.apigenin.portions!.some((p) => p.amount === 75)).toBe(true);
+  });
+});

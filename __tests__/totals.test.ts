@@ -117,6 +117,6 @@ describe('library migration', () => {
     expect(d.ingredients.find((i) => i.id === 'banana')!.name).toBe('My banana');
     expect(d.recipes[0].items[0].ingredientId).toBe('jarrow-ubiquinol');
     expect(d.supplements.find((s) => s.id === 'coq10-q-needs')!.name).toMatch(/Jarrow/);
-    expect(d.libraryVersion).toBe(3);
+    expect(d.libraryVersion).toBe(4);
   });
 });

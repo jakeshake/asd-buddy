@@ -167,6 +167,10 @@ export interface Supplement {
   category?: string;
   /** optional weight-based range used to compute per-child amounts */
   weightRule?: { minMgPerKg: number; maxMgPerKg: number; label?: string };
+  /** the parent sets their own mg/kg/day here and the app works out the child's amount */
+  rateEditable?: boolean;
+  /** size of one capsule/tablet in mg, to turn an amount into capsules */
+  unitMg?: { mg: number; one: string; many: string };
   custom?: boolean;
   /** a built-in item the parent changed (kept when the library updates) */
   edited?: boolean;

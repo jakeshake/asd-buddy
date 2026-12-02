@@ -116,7 +116,7 @@ export const initialData = (): DataState => ({
 
 /** Add any built-in library items that are missing (new app versions ship more). */
 /** Bump when built-in library items change; unedited built-ins are then refreshed on load. */
-export const LIBRARY_VERSION = 3;
+export const LIBRARY_VERSION = 4;
 
 /** Built-in ingredient ids that were replaced: old id -> new id. */
 const RENAMED_INGREDIENTS: Record<string, string> = { qneeds: 'jarrow-ubiquinol', 'nordic-dha-adult': 'nordic-dha' };

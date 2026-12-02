@@ -104,6 +104,11 @@ const INGREDIENT_LINK: Record<string, string> = {
   'nordic-dha-xtra': 'nordic-dha',
 };
 
+const RATE_EDITABLE: Record<string, Supplement['unitMg']> = {
+  'cdp-citicoline': { mg: 300, one: 'capsule', many: 'capsules' },
+  apigenin: { mg: 75, one: 'capsule', many: 'capsules' },
+};
+
 const fromGuide: Supplement[] = (titration as Supplement[]).map((s) => {
   const rule = WEIGHT_RULES[s.id];
   return {
@@ -212,19 +217,21 @@ const extras: Supplement[] = [
       'There is no RDA for EPA or DHA — Daily totals just adds them up',
     ],
   ),
-  simple('cdp-citicoline', 'CDP-choline (citicoline)', 'Neuro support', 'Citicoline capsule or powder', 'per label (capsules are often 250 mg)', [
+  simple('cdp-citicoline', 'CDP-choline (citicoline)', 'Neuro support', 'CDP Choline (Citicoline) 300 mg capsules', '1 capsule = 300 mg (60 per bottle)', [
+    'Dosed by weight: enter your mg/kg/day below and the app works out the amount and capsule fraction for your child',
+    'Open the capsule and mix the powder into a smoothie for part-capsule doses',
     'About 20% of citicoline is choline — it counts toward the choline RDA/UL in Daily totals, together with Spectrum Needs and BodyBio PC',
-    'Give in the morning or early afternoon; late doses can interfere with sleep for some children',
-    'No established pediatric dose — start low and build slowly with your clinician',
+    'The label suggests the morning; late doses can interfere with sleep for some children',
   ], ['Headache, stomach upset, loose stools or trouble sleeping (reduce or move earlier)']),
-  simple('apigenin', 'Apigenin', 'Neuro support', 'Apigenin capsule', 'per label (capsules are often 50 mg)', [
-    'No RDA or UL exists for apigenin and there is no established pediatric dose — ask your clinician',
-    'Often taken in the evening because it can be calming',
+  simple('apigenin', 'Apigenin', 'Neuro support', 'Apigenin 75 mg vegetarian capsules (Renue By Science)', '1 capsule = 75 mg (90 per bottle)', [
+    'Dosed by weight: enter your mg/kg/day below and the app works out the amount and capsule fraction for your child',
+    'No RDA or UL exists for apigenin, so there is no age/weight reference to compare against — the app only shows the amount',
+    'Open the capsule and mix the powder into food for part-capsule doses',
   ], ['Drowsiness or morning grogginess (reduce or stop)']),
-  simple('iodine', 'Iodine', 'Minerals', 'Potassium iodide drops, kelp or iodine tablet', 'per label (micrograms of iodine)', [
+  simple('iodine', 'Iodine', 'Minerals', 'Nascent iodine drops (Liquid Health Organics)', '4 drops = 250 mcg, so 1 drop = 62.5 mcg', [
     'Spectrum Needs already supplies 25 mcg iodine per scoop — Daily totals counts all sources against the RDA and upper limit for your child’s age',
+    'One drop is already about half the RDA for ages 1–3 (90 mcg) at 62.5 mcg — check Daily totals before adding drops',
     'Iodine affects the thyroid in both directions (too little and too much). Check thyroid labs with your clinician before going above the RDA',
-    'Read the label for micrograms of iodine, not the weight of the kelp or salt',
   ], ['Thyroid symptoms, rash or metallic taste (stop and call your clinician)']),
   simple('accentrate', 'LPC-DHA/EPA (Accentrate)', 'Lipids & myelin', 'Accentrate', 'per label', [
     'Lysophosphatidylcholine form of omega-3 (uses the Mfsd2a transporter)',
@@ -232,5 +239,6 @@ const extras: Supplement[] = [
 ];
 
 export const DEFAULT_SUPPLEMENTS: Supplement[] = [...fromGuide, ...extras]
+  .map((s) => (RATE_EDITABLE[s.id] ? { ...s, rateEditable: true, unitMg: RATE_EDITABLE[s.id] } : s))
   .map((s) => (INGREDIENT_LINK[s.id] ? { ...s, ingredientId: INGREDIENT_LINK[s.id] } : s))
   .sort((a, b) => a.name.localeCompare(b.name));
