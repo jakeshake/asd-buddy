@@ -93,6 +93,8 @@ export const GI_DEFAULTS: Record<string, GiProfile> = {
   sunbutter: g(2, FERMENT),
   'almond-butter': g(3, FERMENT),
   'goat-milk': g(3, QUICK),
+  'cow-yogurt': g(4, QUICK),
+  'coconut-yogurt': g(2, FERMENT),
   alcar: g(2, QUICK),
   'bodybio-pc': g(2, FERMENT),
   'balance-oil': g(2, FERMENT),

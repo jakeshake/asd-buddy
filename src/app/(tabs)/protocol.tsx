@@ -54,6 +54,7 @@ export default function ProtocolTab() {
             ))}
           </Card>
         )}
+        <Button kind="secondary" title="Folinic acid calculator" onPress={() => router.push('/protocol/folinic')} />
         <Button kind="secondary" title="Lab results" onPress={() => router.push('/protocol/labs')} />
       </Screen>
     );
@@ -318,6 +319,7 @@ export default function ProtocolTab() {
       </Card>
 
       <Button kind="secondary" title="Plan & shopping list" onPress={() => router.push('/protocol/plan')} />
+      <Button kind="secondary" title="Folinic acid calculator" onPress={() => router.push('/protocol/folinic')} />
       <Row gap={2}>
         <Button kind="secondary" title="Protocol guide" onPress={() => router.push('/protocol/guide')} style={{ flex: 1 }} />
         <Button kind="secondary" title="Lab results" onPress={() => router.push('/protocol/labs')} style={{ flex: 1 }} />

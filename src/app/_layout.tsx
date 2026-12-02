@@ -47,7 +47,7 @@ export default function RootLayout() {
         <Stack.Screen name="log/sleep" options={{ title: 'Sleep', presentation: 'modal' }} />
         <Stack.Screen name="log/vitals" options={{ title: 'Vitals', presentation: 'modal' }} />
         <Stack.Screen name="log/bowel" options={{ title: 'Bowel movement', presentation: 'modal' }} />
-        <Stack.Screen name="log/checkin" options={{ title: 'Check-in: milestones' }} />
+        <Stack.Screen name="log/checkin" options={{ title: 'Milestones' }} />
         <Stack.Screen name="log/mood" options={{ title: 'Mood & symptoms', presentation: 'modal' }} />
         <Stack.Screen name="log/food" options={{ title: 'Food', presentation: 'modal' }} />
         <Stack.Screen name="history/[kind]" options={{ title: 'History' }} />
@@ -59,6 +59,7 @@ export default function RootLayout() {
  <Stack.Screen name="protocol/plan" options={{ title: 'Plan & shopping list' }} />
         <Stack.Screen name="protocol/labs" options={{ title: 'Lab results' }} />
         <Stack.Screen name="protocol/guide" options={{ title: 'Protocol guide' }} />
+        <Stack.Screen name="protocol/folinic" options={{ title: 'Folinic acid' }} />
         <Stack.Screen name="profile" options={{ title: 'Child profile' }} />
         <Stack.Screen name="data" options={{ title: 'Backup & export' }} />
         <Stack.Screen name="totals" options={{ title: 'Daily totals' }} />

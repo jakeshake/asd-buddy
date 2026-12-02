@@ -19,6 +19,7 @@ import {
   Segmented,
 } from '../../components/ui';
 import { hasNutrients } from '../../data/ingredients';
+import { presetFallback, SMOOTHIE_PRESETS, SmoothiePreset } from '../../data/presets';
 import { lifeStageFor, NUTRIENTS, STAGE_LABEL } from '../../data/nutrients';
 import { NutrientList } from '../../components/NutrientList';
 import { lbToKg } from '../../lib/regimen';
@@ -53,10 +54,20 @@ export default function Smoothie() {
   );
 
   const add = (ing: Ingredient) => {
+    if (!byId[ing.id]) s.upsert('ingredients', { ...ing, portions: ing.portions ?? [{ label: '1 serving', amount: 1 }, { label: '½ serving', amount: 0.5 }, { label: '2 servings', amount: 2 }] });
     const amount = ing.portions?.[0]?.amount ?? 1;
     setItems((cur) => (cur.some((c) => c.ingredientId === ing.id) ? cur : [...cur, { ingredientId: ing.id, amount }]));
     setPicking(false);
     setFilter('');
+  };
+  const applyPreset = (p: SmoothiePreset) => {
+    // virtual supplements that exist as a library supplement but have no nutrient panel are created on first use
+    p.items.forEach((it) => {
+      if (!byId[it.ingredientId]) s.upsert('ingredients', presetFallback(it));
+    });
+    setItems(p.items.map((it) => ({ ingredientId: it.ingredientId, amount: it.amount })));
+    setRecipeId(null);
+    setName(p.name);
   };
   const setAmount = (id: string, amount: number) => setItems((cur) => cur.map((c) => (c.ingredientId === id ? { ...c, amount } : c)));
 
@@ -83,8 +94,15 @@ export default function Smoothie() {
     Alert.alert('Logged', 'Added to today. It now counts toward daily totals and the gut trigger finder.');
   };
 
-  const candidates = s.ingredients
-    .filter((i) => i.kind === kind && hasNutrients(i) && norm(i.name).includes(norm(filter)))
+  // Every supplement in the library can go in a smoothie. Ones without a nutrient panel are added as plain servings.
+  const panelless: Ingredient[] = s.supplements
+    .filter((x) => !x.ingredientId)
+    .map((x) => byId[`sup-${x.id}`] ?? { id: `sup-${x.id}`, name: x.name, kind: 'supplement', unit: 'serving', perUnit: {}, source: x.serving ?? 'No nutrient panel', custom: true });
+  const pool = kind === 'supplement' ? [...s.ingredients.filter((i) => i.kind === 'supplement' && hasNutrients(i)), ...panelless] : s.ingredients;
+  const seen = new Set<string>();
+  const candidates = pool
+    .filter((i) => (kind === 'supplement' || (i.kind === kind && hasNutrients(i))) && norm(i.name).includes(norm(filter)))
+    .filter((i) => (seen.has(i.id) ? false : (seen.add(i.id), true)))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
@@ -117,9 +135,22 @@ export default function Smoothie() {
         </>
       )}
 
+      <Label>Start from a template</Label>
+      <Row wrap gap={2}>
+        {SMOOTHIE_PRESETS.map((p) => (
+          <Chip key={p.id} label={p.name} onPress={() => applyPreset(p)} />
+        ))}
+      </Row>
+      {SMOOTHIE_PRESETS.some((p) => name === p.name) && (
+        <P sub small>
+          {SMOOTHIE_PRESETS.find((p) => p.name === name)?.description} Amounts are for about a 40 lb child — change any line, remove what you do not use, then save it as your
+          own recipe.
+        </P>
+      )}
+
       <Card>
         <Field label="Name" value={name} onChangeText={setName} />
-        {items.length === 0 && <Empty text="Add fruit, greens, seeds and supplement powders." />}
+        {items.length === 0 && <Empty text="Add foods and supplements — tap + Add ingredient, then switch between Foods and Supplements." />}
         {items.map((it) => {
           const ing = byId[it.ingredientId];
           if (!ing) return null;
@@ -171,7 +202,7 @@ export default function Smoothie() {
               >
                 <Text style={{ color: colors.ink }}>{c.name}</Text>
                 <Text style={{ color: colors.faint, fontSize: 12 }}>
-                  per {c.unit === 'g' ? '100 g' : c.unit} · {c.source}
+                  {hasNutrients(c) && Object.keys(c.perUnit).length ? `per ${c.unit === 'g' ? '100 g' : c.unit} · ${c.source}` : 'no nutrient panel — counted as servings'}
                 </Text>
               </Pressable>
             ))}

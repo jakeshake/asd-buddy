@@ -126,7 +126,7 @@ export default function Today() {
         <Tile emoji="🥤" label="Smoothie" onPress={repeatSmoothie} tint={colors.accentSoft} />
         <Tile emoji="😴" label="Sleep" onPress={() => router.push('/log/sleep')} tint={colors.sleepSoft} />
         <Tile emoji="❤️" label="Vitals" onPress={() => router.push('/log/vitals')} tint={colors.dangerSoft} />
-        <Tile emoji="🌱" label="Check-in" onPress={() => router.push('/log/checkin')} tint={colors.primarySoft} />
+        <Tile emoji="🌱" label="Milestones" onPress={() => router.push('/log/checkin')} tint={colors.primarySoft} />
         <Tile emoji="📈" label="Insights" onPress={() => router.push('/insights')} tint={colors.primarySoft} />
       </Row>
 

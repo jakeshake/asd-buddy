@@ -80,7 +80,7 @@ export default function LogHub() {
       </Card>
 
       <Card>
-        <H2 right={<Button small title="Open" onPress={() => router.push('/log/checkin')} />}>🌱 Check-in: milestones</H2>
+        <H2 right={<Button small title="Open" onPress={() => router.push('/log/checkin')} />}>🌱 Milestones</H2>
         <P sub small>
           Social, language and play milestones for ages 3–4, weekly notes and a monthly review.
         </P>

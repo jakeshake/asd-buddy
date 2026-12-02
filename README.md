@@ -24,7 +24,7 @@ home server.
 
 | Area | What it does |
 | --- | --- |
-| **Today** | One-tap tiles (stool, leak, food, repeat smoothie, sleep, vitals, check-in), the gut-load meter, protocol status (week, phase, ON/OFF day) with the next doses, sleep vs goal, mood, nutrient progress and daily supplement check-offs. |
+| **Today** | One-tap tiles (stool, leak, food, repeat smoothie, sleep, vitals, milestones), the gut-load meter, protocol status (week, phase, ON/OFF day) with the next doses, sleep vs goal, mood, nutrient progress and daily supplement check-offs. |
 | **Gut load** | Every food and supplement has a gut-load score per portion and an effect window (e.g. apple 8 pts, 2–10 h). Rolling 4 / 6 / 12 / 24-hour loads with green/amber/red zones, a Calm / Watch / High risk level, what's "acting now" and what's coming up. Scores start as FODMAP-based estimates and are editable (long-press a food). |
 | **Bowel tracker** | Stools (Bristol 1–7, color with a warning for black/red/pale, size, mucus/undigested/greasy/pain/accident) and leaks / wet farts with severity. Flags possible **overflow** when a leak follows a hard (type 1–2) stool within 48 h. 7-day charts. |
 | **Gut insights** | For every food and supplement logged, compares how often stools 6–48 h later were hard or loose versus all other stools. Also compares pulse ON vs OFF days, and 2 weeks before vs after each supplement start. |

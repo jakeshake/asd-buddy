@@ -59,6 +59,16 @@ export interface DataState {
   milestoneNotes: MilestoneNote[];
   /** "YYYY-MM" -> focus areas written for that month's review */
   milestoneFocus: Record<string, string>;
+  /** folinic acid calculator: start date, chosen mg/kg/day, drop strength and which doses were given */
+  folinic: FolinicPlan;
+}
+
+export interface FolinicPlan {
+  startDate?: ISODate;
+  mgPerKg: number;
+  mcgPerDrop: number;
+  /** "YYYY-MM-DD:am|pm" -> ISO time given */
+  given: Record<string, string>;
 }
 
 type Collection = 'sleep' | 'vitals' | 'bowel' | 'checkIns' | 'intake' | 'recipes' | 'labs' | 'ingredients' | 'supplements' | 'milestoneNotes';
@@ -84,6 +94,8 @@ interface Actions {
   resetLibrary: () => void;
   setMilestone: (itemId: string, status: MilestoneState | null) => void;
   setMilestoneFocus: (month: string, text: string) => void;
+  setFolinic: (patch: Partial<FolinicPlan>) => void;
+  markFolinic: (key: string, at?: string) => void;
 }
 
 export const SCHEMA_VERSION = 1;
@@ -112,11 +124,12 @@ export const initialData = (): DataState => ({
   milestoneLog: [],
   milestoneNotes: [],
   milestoneFocus: {},
+  folinic: { mgPerKg: 1, mcgPerDrop: 400, given: {} },
 });
 
 /** Add any built-in library items that are missing (new app versions ship more). */
 /** Bump when built-in library items change; unedited built-ins are then refreshed on load. */
-export const LIBRARY_VERSION = 4;
+export const LIBRARY_VERSION = 5;
 
 /** Built-in ingredient ids that were replaced: old id -> new id. */
 const RENAMED_INGREDIENTS: Record<string, string> = { qneeds: 'jarrow-ubiquinol', 'nordic-dha-adult': 'nordic-dha' };
@@ -227,6 +240,13 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
         set({ milestones, milestoneLog: [...get().milestoneLog, { id: uid(), itemId, status, date }] });
       },
       setMilestoneFocus: (month, text) => set({ milestoneFocus: { ...get().milestoneFocus, [month]: text } }),
+      setFolinic: (patch) => set({ folinic: { ...get().folinic, ...patch } }),
+      markFolinic: (key, at) => {
+        const given = { ...get().folinic.given };
+        if (at) given[key] = at;
+        else delete given[key];
+        set({ folinic: { ...get().folinic, given } });
+      },
       setDailyStack: (items) => set({ dailyStack: items }),
       setDailyRecipeIds: (ids) => set({ dailyRecipeIds: ids }),
       replaceAll: (data) => set({ ...withDefaults(data), schemaVersion: SCHEMA_VERSION }),

@@ -102,6 +102,16 @@ const INGREDIENT_LINK: Record<string, string> = {
   apigenin: 'apigenin',
   iodine: 'iodine',
   'nordic-dha-xtra': 'nordic-dha',
+  'folinic-acid': 'folinic-acid-liquid',
+  'skh-kids-mv-mf': 'skh-kids-mv-mf',
+  'hydroxo-b12': 'hydroxo-b12',
+  'choline-bitartrate': 'choline-bitartrate',
+  zinc: 'zinc-gummy',
+  'iron-gummy': 'iron-gummy',
+  'copper-gummy': 'copper-gummy',
+  'mg-glycinate-gummy': 'mg-glycinate-gummy',
+  'mg-theanine-gummy': 'mg-theanine-gummy',
+  'mg-threonate': 'magnesium-threonate',
 };
 
 const RATE_EDITABLE: Record<string, Supplement['unitMg']> = {
@@ -153,7 +163,7 @@ const extras: Supplement[] = [
     'Give at least 2 hours apart from iron',
     'Some multivitamins leave calcium out on purpose — check totals in the Smoothie tab',
   ]),
-  simple('zinc', 'Zinc', 'Minerals', 'Zinc citrate', 'per label', [
+  simple('zinc', 'Zinc', 'Minerals', 'Zinc citrate gummies', 'per label', [
     'Give apart from iron and copper',
     'Count zinc already in the multivitamin before adding more',
   ]),
@@ -235,6 +245,45 @@ const extras: Supplement[] = [
     'One drop is already about half the RDA for ages 1–3 (90 mcg) at 62.5 mcg — check Daily totals before adding drops',
     'Iodine affects the thyroid in both directions (too little and too much). Check thyroid labs with your clinician before going above the RDA',
   ], ['Thyroid symptoms, rash or metallic taste (stop and call your clinician)']),
+  simple('skh-kids-mv-mf', 'Seeking Health Kids MV Chewable MF', 'Foundation', 'Seeking Health Kids Multivitamin Chewable MF (60 tablets)', 'Label serving = 2 tablets; many families give 1', [
+    'Methyl-free: contains folinic acid and hydroxo/adenosyl B12, not methylfolate or methyl-B12 — used when a clinician advises limiting methyl donors',
+    'For ages 1–3 the brand suggests ½ tablet; ages 4+ 1–2 tablets with breakfast',
+    'Not within about 5 hours of bedtime (can disturb sleep)',
+    'Counts toward iron, zinc, copper, selenium, iodine, vitamin A and D in Daily totals',
+  ]),
+  simple('hydroxo-b12', 'Vitamin B12 (hydroxocobalamin)', 'Folate', 'Hydroxocobalamin drops', '10 drops ≈ 500 mcg (check your bottle)', [
+    'A non-methyl form of B12: the body adds the methyl group only as it needs it',
+    'High folate use needs enough B12 alongside it',
+  ]),
+  simple('choline-bitartrate', 'Choline bitartrate', 'Neuro support', 'Choline bitartrate powder', '300 mg ≈ 120 mg choline', [
+    'Choline donates methyl groups, so some protocols keep it near the adequate intake instead of higher',
+    'Counts toward the choline RDA/UL in Daily totals with CDP-choline and BodyBio PC',
+  ]),
+  simple('iron-gummy', 'Iron bisglycinate gummy', 'Minerals', 'Iron bisglycinate gummies', 'per label', [
+    'Give only when labs (ferritin, transferrin saturation) call for it',
+    'Keep 2+ hours from calcium and zinc',
+    'Check Daily totals — iron has a tolerable upper limit',
+  ], ['Constipation, dark stools, stomach upset']),
+  simple('copper-gummy', 'Copper gummy', 'Minerals', 'Copper gummies', 'per label', [
+    'Zinc and copper compete for absorption — keep them balanced (zinc : copper around 10 : 1 is often used)',
+    'Some families use extra copper during the Clostridia protocol when dopamine looks low (HPHPA-type clostridia lower dopamine)',
+  ]),
+  simple('mg-glycinate-gummy', 'Magnesium glycinate gummies', 'Minerals', 'Magnesium glycinate gummies', '25 mg per gummy', [
+    'Calming; often given with dinner or in the evening',
+    'Counts toward the supplemental magnesium limit in Daily totals',
+  ]),
+  simple('mg-theanine-gummy', 'Magnesium L-theanine gummies (night)', 'Minerals', 'Magnesium L-theanine gummies', 'per label', [
+    'Good at night for winding down',
+    'Magnesium L-threonate is the daytime form for the smoothie',
+  ]),
+  simple('mg-threonate', 'Magnesium L-threonate (daytime)', 'Minerals', 'Magtein / magnesium L-threonate capsules', 'per label', [
+    'Reaches the brain; give in the morning smoothie or with the afternoon meal',
+    'Often a different form than the bedtime magnesium',
+  ]),
+  simple('nac-gummy', 'NAC gummies', 'Gut', 'NAC gummies', 'per label', [
+    'Gummies are easier than powder for most kids; the Clostridia protocol can count NAC doses in gummies',
+    'Usually given on an empty stomach',
+  ]),
   simple('accentrate', 'LPC-DHA/EPA (Accentrate)', 'Lipids & myelin', 'Accentrate', 'per label', [
     'Lysophosphatidylcholine form of omega-3 (uses the Mfsd2a transporter)',
   ]),
