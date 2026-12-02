@@ -38,12 +38,15 @@ import { dailyAmount } from '../src/lib/regimen';
 
 describe('weight-based supplements', () => {
   const cdp = DEFAULT_SUPPLEMENTS.find((s) => s.id === 'cdp-citicoline')!;
-  test('capsule fraction is worked out from the parent’s own mg/kg rate', () => {
-    const withRate = { ...cdp, weightRule: { minMgPerKg: 5, maxMgPerKg: 5 } };
-    const a = dailyAmount(withRate, 44.09)!; // 20 kg
-    expect(a.mg).toBeCloseTo(100, 0);
+  test("Clark's rule: weight ÷ 150 lb × adult dose, shown in capsules", () => {
+    expect(cdp.clarkAdultMg).toBe(300);
+    const a = dailyAmount(cdp, 40)!; // 40/150 of 300 mg = 80 mg
+    expect(a.mg).toBeCloseTo(80, 5);
     expect(a.units).toBe(0.25);
-    expect(dailyAmount(cdp, 44)).toBeNull(); // no rate entered -> no suggestion
+    const heavy = dailyAmount(cdp, 200)!; // capped at adult weight
+    expect(heavy.mg).toBe(300);
+    expect(dailyAmount({ ...cdp, clarkAdultMg: undefined }, 40)).toBeNull();
+    expect(DEFAULT_SUPPLEMENTS.find((s) => s.id === 'apigenin')!.clarkAdultMg).toBe(75);
   });
   test('labels match the products', () => {
     const ing = Object.fromEntries(DEFAULT_INGREDIENTS.map((i) => [i.id, i]));

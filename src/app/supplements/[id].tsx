@@ -25,7 +25,6 @@ export default function SupplementDetail() {
   const w = childWeight(s.profile);
   const range = weightRange(sup, w.lb);
   const amount = sup.rateEditable ? dailyAmount(sup, w.lb) : null;
-  const rate = sup.weightRule?.minMgPerKg;
   const stage = lifeStageFor(s.profile.birthDate, s.profile.sex);
   const refPortion = ing?.portions?.[0];
   const refRows =
@@ -61,26 +60,20 @@ export default function SupplementDetail() {
 
       {sup.rateEditable && (
         <Card>
-          <H2>Dose by weight</H2>
+          <H2>Dose by weight (Clark's rule)</H2>
           <P sub small>
-            Enter the mg/kg per day from your own formula. There is no standard pediatric dose, so the app does the arithmetic and does not suggest a rate.
+            No set pediatric dose exists, so the child's dose = child's weight ÷ 150 lb × adult dose. The adult dose starts at the label serving; change it if
+            your clinician uses a different one.
           </P>
           <NumberField
-            label="mg per kg per day"
-            value={rate}
-            placeholder="e.g. your formula"
-            onChange={(v) =>
-              s.upsert('supplements', {
-                ...sup,
-                edited: true,
-                weightRule: v === undefined ? undefined : { minMgPerKg: v, maxMgPerKg: v, label: 'per day' },
-              })
-            }
+            label="Adult dose per day (mg)"
+            value={sup.clarkAdultMg}
+            onChange={(v) => s.upsert('supplements', { ...sup, edited: true, clarkAdultMg: v })}
           />
           {amount ? (
             <>
               <Info
-                label={`For ${w.lb} lb${w.estimated ? ' (estimated from age)' : ''}`}
+                label={`${w.lb} lb${w.estimated ? ' (estimated from age)' : ''} ÷ 150 lb = ${Math.round(amount.fraction * 100)}%`}
                 value={`${amount.mg.toFixed(amount.mg < 100 ? 1 : 0)} mg/day${amount.units !== null ? ` ≈ ${fmtQty(amount.units)} ${amount.unitLabel}` : ''}`}
                 highlight
               />
@@ -95,7 +88,7 @@ export default function SupplementDetail() {
             </>
           ) : (
             <P sub small>
-              {rate === undefined ? 'Enter a rate to see the amount for your child.' : 'Add a weight or birth date in Child profile.'}
+              {sup.clarkAdultMg === undefined ? 'Enter the adult dose to see the amount for your child.' : 'Add a weight or birth date in Child profile.'}
             </P>
           )}
         </Card>

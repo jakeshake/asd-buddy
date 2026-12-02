@@ -108,6 +108,8 @@ const RATE_EDITABLE: Record<string, Supplement['unitMg']> = {
   'cdp-citicoline': { mg: 300, one: 'capsule', many: 'capsules' },
   apigenin: { mg: 75, one: 'capsule', many: 'capsules' },
 };
+/** Adult daily dose for Clark's rule = the label serving (1 capsule). */
+const CLARK_ADULT_MG: Record<string, number> = { 'cdp-citicoline': 300, apigenin: 75 };
 
 const fromGuide: Supplement[] = (titration as Supplement[]).map((s) => {
   const rule = WEIGHT_RULES[s.id];
@@ -218,13 +220,13 @@ const extras: Supplement[] = [
     ],
   ),
   simple('cdp-citicoline', 'CDP-choline (citicoline)', 'Neuro support', 'CDP Choline (Citicoline) 300 mg capsules', '1 capsule = 300 mg (60 per bottle)', [
-    'Dosed by weight: enter your mg/kg/day below and the app works out the amount and capsule fraction for your child',
+    'No set pediatric dose, so it is dosed with Clark’s rule: your child’s weight ÷ 150 lb × the adult dose (the label serving, which you can change)',
     'Open the capsule and mix the powder into a smoothie for part-capsule doses',
     'About 20% of citicoline is choline — it counts toward the choline RDA/UL in Daily totals, together with Spectrum Needs and BodyBio PC',
     'The label suggests the morning; late doses can interfere with sleep for some children',
   ], ['Headache, stomach upset, loose stools or trouble sleeping (reduce or move earlier)']),
   simple('apigenin', 'Apigenin', 'Neuro support', 'Apigenin 75 mg vegetarian capsules (Renue By Science)', '1 capsule = 75 mg (90 per bottle)', [
-    'Dosed by weight: enter your mg/kg/day below and the app works out the amount and capsule fraction for your child',
+    'No set pediatric dose, so it is dosed with Clark’s rule: your child’s weight ÷ 150 lb × the adult dose (the label serving, which you can change)',
     'No RDA or UL exists for apigenin, so there is no age/weight reference to compare against — the app only shows the amount',
     'Open the capsule and mix the powder into food for part-capsule doses',
   ], ['Drowsiness or morning grogginess (reduce or stop)']),
@@ -239,6 +241,6 @@ const extras: Supplement[] = [
 ];
 
 export const DEFAULT_SUPPLEMENTS: Supplement[] = [...fromGuide, ...extras]
-  .map((s) => (RATE_EDITABLE[s.id] ? { ...s, rateEditable: true, unitMg: RATE_EDITABLE[s.id] } : s))
+  .map((s) => (RATE_EDITABLE[s.id] ? { ...s, rateEditable: true, unitMg: RATE_EDITABLE[s.id], clarkAdultMg: CLARK_ADULT_MG[s.id] } : s))
   .map((s) => (INGREDIENT_LINK[s.id] ? { ...s, ingredientId: INGREDIENT_LINK[s.id] } : s))
   .sort((a, b) => a.name.localeCompare(b.name));

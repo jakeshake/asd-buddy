@@ -167,8 +167,10 @@ export interface Supplement {
   category?: string;
   /** optional weight-based range used to compute per-child amounts */
   weightRule?: { minMgPerKg: number; maxMgPerKg: number; label?: string };
-  /** the parent sets their own mg/kg/day here and the app works out the child's amount */
+  /** dosed with Clark's rule (child weight ÷ 150 lb × adult dose) — shows the calculator */
   rateEditable?: boolean;
+  /** adult daily dose in mg that Clark's rule scales (defaults to the label serving; the parent can change it) */
+  clarkAdultMg?: number;
   /** size of one capsule/tablet in mg, to turn an amount into capsules */
   unitMg?: { mg: number; one: string; many: string };
   custom?: boolean;

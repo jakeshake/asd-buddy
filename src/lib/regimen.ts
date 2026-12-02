@@ -41,11 +41,15 @@ export function weightRange(s: Supplement, weightLb?: number): string | null {
   return `${range}${s.weightRule.label ? ` (${s.weightRule.label})` : ''} at ${weightLb} lb`;
 }
 
-/** A child's daily amount from the parent's own mg/kg/day rate, in mg and in capsules. */
-export function dailyAmount(s: Supplement, weightLb?: number): { mg: number; units: number | null; unitLabel: string } | null {
-  if (!s.weightRule || !weightLb) return null;
-  const mg = s.weightRule.minMgPerKg * lbToKg(weightLb);
-  if (!s.unitMg) return { mg, units: null, unitLabel: '' };
-  const units = Math.round((mg / s.unitMg.mg) * 4) / 4; // nearest quarter capsule
-  return { mg, units, unitLabel: units === 1 ? s.unitMg.one : s.unitMg.many };
+/** Clark's rule: child dose = child weight (lb) ÷ 150 lb × adult dose. Weight above 150 lb counts as adult. */
+export const clarkFraction = (weightLb: number) => Math.min(weightLb, 150) / 150;
+
+/** A child's daily amount by Clark's rule, in mg and in capsules (nearest quarter). */
+export function dailyAmount(s: Supplement, weightLb?: number): { mg: number; fraction: number; units: number | null; unitLabel: string } | null {
+  if (!s.clarkAdultMg || !weightLb) return null;
+  const fraction = clarkFraction(weightLb);
+  const mg = s.clarkAdultMg * fraction;
+  if (!s.unitMg) return { mg, fraction, units: null, unitLabel: '' };
+  const units = Math.round((mg / s.unitMg.mg) * 4) / 4;
+  return { mg, fraction, units, unitLabel: units === 1 ? s.unitMg.one : s.unitMg.many };
 }
