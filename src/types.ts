@@ -12,6 +12,8 @@ export interface ChildProfile {
   /** nightly sleep goal in hours */
   sleepGoalH?: number;
   notes?: string;
+  /** a clinician advised limiting methyl donors (shows the methyl-load warnings) */
+  limitMethyl?: boolean;
 }
 
 export interface SleepEntry {

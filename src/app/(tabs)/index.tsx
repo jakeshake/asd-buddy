@@ -8,6 +8,7 @@ import { MOODS } from '../../data/labels';
 import { lifeStageFor } from '../../data/nutrients';
 import { lbToKg } from '../../lib/regimen';
 import { addDays, formatClock, formatDay, toISODate, uid } from '../../lib/dates';
+import { constipationSignal, CONSTIPATION_TIPS, CONSTIPATION_TITLE } from '../../lib/bowelAlert';
 import { giStatus, isStool, LOAD_THRESHOLDS } from '../../lib/gi';
 import { sleepStats } from '../../lib/insights';
 import { addMaps, nutrientRows, totalsFor } from '../../lib/nutrition';
@@ -42,6 +43,7 @@ export default function Today() {
   const sleep = sleepStats(s.sleep, s.profile.sleepGoalH ?? 11);
   const bowelToday = s.bowel.filter((b) => toISODate(new Date(b.ts)) === today);
   const stoolsToday = bowelToday.filter(isStool);
+  const constipation = constipationSignal(s.bowel);
   const leaksToday = bowelToday.length - stoolsToday.length;
   const checkIn = s.checkIns.find((c) => c.date === today);
   const intakeToday = s.intake.filter((i) => toISODate(new Date(i.ts)) === today);
@@ -181,6 +183,17 @@ export default function Today() {
           )}
         </Row>
       </Card>
+
+      {constipation && (
+        <Card style={{ backgroundColor: colors.warnSoft, borderColor: colors.warnSoft }}>
+          <H2>{CONSTIPATION_TITLE}</H2>
+          <P>{constipation.text}</P>
+          <P sub small>
+            {CONSTIPATION_TIPS[0]} {CONSTIPATION_TIPS[1]}
+          </P>
+          <P sub small>{CONSTIPATION_TIPS[4]}</P>
+        </Card>
+      )}
 
       {a ? (
         <ProtocolCard today={today} />

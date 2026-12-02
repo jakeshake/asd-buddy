@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { Button, Card, Chip, DateTimeField, Field, Label, P, Row, Screen, Segmented } from '../../components/ui';
 import { BRISTOL } from '../../data/labels';
+import { CONSTIPATION_TIPS, CONSTIPATION_TITLE } from '../../lib/bowelAlert';
 import { uid } from '../../lib/dates';
 import { useStore } from '../../store';
 import { colors, space } from '../../theme';
@@ -52,6 +53,9 @@ export default function BowelForm() {
         ? { ...base, kind, severity, bristol: 7, color, size: 'small', flags: flags.filter((f) => f === 'accident' || f === 'mucus') }
         : { ...base, kind, bristol, color, size, flags },
     );
+    if (kind === 'stool' && bristol <= 2) {
+      Alert.alert(CONSTIPATION_TITLE, `${CONSTIPATION_TIPS[0]}\n\n${CONSTIPATION_TIPS[1]}\n\n${CONSTIPATION_TIPS[4]}`);
+    }
     router.back();
   };
 
@@ -117,6 +121,16 @@ export default function BowelForm() {
               );
             })}
           </View>
+          {bristol <= 2 && (
+            <Card style={{ backgroundColor: colors.warnSoft, borderColor: colors.warnSoft }}>
+              <Text style={{ color: colors.ink, fontWeight: '700' }}>{CONSTIPATION_TITLE}</Text>
+              {CONSTIPATION_TIPS.map((t) => (
+                <Text key={t} style={{ color: colors.ink, lineHeight: 20 }}>
+                  • {t}
+                </Text>
+              ))}
+            </Card>
+          )}
           <Label>Color</Label>
           <Row wrap gap={2}>
             {COLORS.map((c) => (

@@ -7,6 +7,7 @@ import { hasNutrients } from '../data/ingredients';
 import { lifeStageFor, STAGE_LABEL } from '../data/nutrients';
 import { toISODate } from '../lib/dates';
 import { Breakdown, breakdown, Contribution, nutrientRows, NutrientRow } from '../lib/nutrition';
+import { nutrientFlags, methylLoad } from '../lib/flags';
 import { lbToKg } from '../lib/regimen';
 import { useStore } from '../store';
 import { colors, space } from '../theme';
@@ -77,6 +78,9 @@ export default function DailyTotals() {
           ? below
           : rows;
   const empty = Object.keys(bd.total).length === 0;
+  const flags = nutrientFlags(rows);
+  const ml = methylLoad(bd.total);
+  const showMethyl = !!s.profile.limitMethyl || ml.bypass;
 
   const setAmount = (id: string, amount: number) =>
     s.setDailyStack(s.dailyStack.map((x) => (x.ingredientId === id ? { ...x, amount } : x)));
@@ -140,6 +144,59 @@ export default function DailyTotals() {
             <Tile n={below.length} label="below RDA" color={colors.warn} bg={colors.warnSoft} active={filter === 'below'} />
           </Pressable>
         </Row>
+      </Card>
+
+      {flags.length > 0 && (
+        <Card>
+          <H2>Watch list</H2>
+          {flags.map((f) => (
+            <View key={f.id} style={{ gap: space(1), paddingVertical: space(1.5), borderTopWidth: 1, borderColor: colors.line }}>
+              <Text style={{ color: f.severity === 'over' ? colors.danger : colors.ink, fontWeight: '600' }}>
+                {f.severity === 'over' ? '⚠ ' : 'ℹ '}
+                {f.line}
+              </Text>
+              {f.tip && <P sub small>{f.tip}</P>}
+            </View>
+          ))}
+        </Card>
+      )}
+
+      <Card>
+        <H2 right={<Chip label={s.profile.limitMethyl ? '✓ Limiting' : 'Limit methyl'} selected={!!s.profile.limitMethyl} onPress={() => s.setProfile({ limitMethyl: !s.profile.limitMethyl })} />}>
+          Methyl load
+        </H2>
+        {!showMethyl ? (
+          <P sub small>
+            Turn this on if your clinician advised limiting methyl donors (for example when a gene needs a middle-range methylation level). It lists methylfolate, methyl-B12, choline and
+            creatine from everything above.
+          </P>
+        ) : (
+          <>
+            {[
+              ['Methylfolate', ml.methylfolate, 'mcg'],
+              ['Methyl-B12 (methylcobalamin)', ml.methylB12, 'mcg'],
+              ['Choline (all sources)', ml.choline, 'mg'],
+              ['Creatine', ml.creatine, 'mg'],
+            ].map(([label, v, unit]) => (
+              <Row key={label as string} style={{ justifyContent: 'space-between' }}>
+                <P>{label as string}</P>
+                <Text style={{ color: (v as number) > 0 && (label as string).startsWith('Methyl') ? colors.warn : colors.ink, fontWeight: '600' }}>
+                  {Math.round(v as number)} {unit as string}
+                </Text>
+              </Row>
+            ))}
+            {s.profile.limitMethyl && ml.bypass && (
+              <P small style={{ color: colors.danger }}>
+                Methyl forms of folate or B12 are in the plan. They skip the body’s own control over how much methyl it makes. Folinic acid and hydroxo- or adenosyl-B12 let the body
+                add methyl only as needed.
+              </P>
+            )}
+            <P sub small>
+              Choline and creatine use methyl groups too, so they count here. Spectrum Needs folate is a methylfolate + folinate blend, and the label does not give the split, so the methylfolate line may
+              read low. Methyl-B12 is counted from Spectrum Needs and methyl-B12 drops.
+            </P>
+          </>
+        )}
       </Card>
 
       <Card>

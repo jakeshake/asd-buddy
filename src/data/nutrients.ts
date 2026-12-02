@@ -424,6 +424,21 @@ export const NUTRIENTS: NutrientDef[] = [
     group: 'Other',
     note: 'No RDA or UL exists for apigenin, and there is no established pediatric dose. Ask your clinician.',
   },
+  { id: 'theanine', name: 'L-theanine', unit: 'mg', group: 'Other', note: 'No RDA or UL exists for L-theanine.' },
+  {
+    id: 'methylb12',
+    name: 'Methyl-B12 (part of the B12 above)',
+    unit: 'mcg',
+    group: 'Other',
+    note: 'The methylcobalamin part of total B12. Counted in the Methyl load card in Daily totals.',
+  },
+  {
+    id: 'methylfolate',
+    name: 'Methylfolate (part of the folate above)',
+    unit: 'mcg',
+    group: 'Other',
+    note: 'The methylfolate (5-MTHF) part of total folate. Counted in the Methyl load card in Daily totals.',
+  },
   { id: 'butyrate', name: 'Butyrate', unit: 'mg', group: 'Other' },
   { id: 'glycine', name: 'Glycine', unit: 'mg', group: 'Other' },
 ];
