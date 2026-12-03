@@ -2,25 +2,73 @@
 
 # ASD Buddy
 
-A private, on-device tracker for parents of autistic kids: sleep, vitals, bowel movements, daily check-ins, a smoothie
-nutrient builder, a supplement library with automatic titration, and a timed protocol runner (with ON/OFF pulse days and
-dose reminders) — on Android and iPhone from one codebase.
+**A private, on-device tracker for parents of autistic kids** — sleep, bowel and gut load, vitals, milestones, a smoothie
+and supplement nutrient builder, and a timed protocol runner with a folinic acid titration calculator. No accounts, no
+servers, no analytics: everything stays on your phone.
 
-It started as two Home Assistant dashboards for my son. This app gives other parents the same tools without needing a
-home server.
+It started as two Home Assistant dashboards I built for my own son. This app gives other parents the same tools
+without needing a home server.
 
 <p>
-  <img src="docs/screenshots/02-today.png" width="200" />
-  <img src="docs/screenshots/05-protocol-active.png" width="200" />
-  <img src="docs/screenshots/03-food.png" width="200" />
-  <img src="docs/screenshots/11-smoothie-nutrients.png" width="200" />
+  <img src="docs/screenshots/today.png" width="170" />
+  <img src="docs/screenshots/protocol.png" width="170" />
+  <img src="docs/screenshots/folinic.png" width="170" />
+  <img src="docs/screenshots/smoothie.png" width="170" />
+</p>
+<p>
+  <img src="docs/screenshots/totals.png" width="170" />
+  <img src="docs/screenshots/milestones.png" width="170" />
+  <img src="docs/screenshots/supplements.png" width="170" />
+  <img src="docs/screenshots/sleep.png" width="170" />
 </p>
 
-> **Not medical advice.** The supplement library and the example Clostridia protocol come from one family's
-> practitioner-guided plan. They're included as examples. Talk with your child's clinician before starting, stopping or
-> changing anything, and edit doses to match what they prescribe.
+*Screenshots use made-up demo data.*
 
-## Features
+## Download (Android, sideload)
+
+**[Get the latest APK from Releases](../../releases/latest)** (build 9 and newer).
+
+- **Android only for now.** There is no iPhone build yet.
+- **It is sideloaded, not on Google Play.** Download the `.apk` on your phone, open it, and allow "install unknown apps"
+  for your browser or file manager when Android asks. Updates are the same: install the newer APK over the old one and
+  your data stays.
+- **A stripped-down version is headed to the Google Play store soon, as *ASD Companion*.** It is a pure tracker: it
+  drops the Clostridia protocol, the folinic acid calculator, dose suggestions and the supplement guide, and you
+  enter any amounts yourself. **This repo's ASD Buddy is the full version** with all of those included.
+
+## Why it's useful
+
+- **One place for the daily picture.** Today shows the gut-load meter, sleep vs goal, mood, nutrient progress, supplement
+  check-offs and the next protocol dose at a glance.
+- **Find triggers with data, not memory.** Gut insights compare stools 6–48 h after each food and supplement against
+  all other stools, pulse ON vs OFF days, and before vs after each supplement start.
+- **Run a protocol without losing track.** Day-by-day checklists, ON/OFF pulse days, dose reminders and adherence
+  instead of a paper schedule.
+- **Titrate carefully.** The folinic acid calculator turns weight and mg/kg into drops per day, split AM/PM, with
+  a 14-day check-off.
+- **Know what's going in.** The smoothie builder and Daily Totals add up ~38 nutrients against age-based RDA/AI and
+  upper limits, flag anything over (iron, magnesium and so on), and show a methyl load for families limiting methyl donors.
+- **Bring something useful to the clinician.** CSV exports and a full JSON backup.
+- **Private by design.** No accounts, no cloud, no tracking.
+
+## Highlights of the full version
+
+- **Clostridia — Hybrid Pulse Protocol** (8–12 weeks you choose): phases, titration by day, pulse ON/OFF schedule,
+  spacing rules, dose reminders, a plan and shopping list, and a guide.
+- **Folinic acid titration calculator:** starter drops (1, 2, 3, 5), then a full dose at 0.5 / 1.0 / 2.0 mg/kg split
+  AM/PM, drop-strength setting, B12 note, what to watch for, food rules and next-stage notes.
+- **Smoothie templates** modeled on a methyl-limiting plan, editable ingredient by ingredient, with supplements as
+  ingredients.
+- **Supplement library** (~40 products including label-exact multivitamins and gummies) with weight-based ranges and
+  Clark's-rule scaling where no pediatric dose exists.
+- **Constipation signal:** a banner and bowel-form tip when stools run hard or none is logged for 48 h.
+- **Milestones tracker** for social, language, play and thinking skills.
+
+> **Not medical advice.** ASD Buddy is a tracking tool. The supplement library and the example protocols come from one
+> family's practitioner-guided plan and are included as examples only. Talk with your child's clinician before
+> starting, stopping or changing anything, and edit amounts to match what they prescribe. It is not a medical device.
+
+## Everything it does
 
 | Area | What it does |
 | --- | --- |
@@ -56,7 +104,7 @@ Everything is stored on the phone (AsyncStorage). There are no accounts, servers
 
 Templates live in [`src/data/protocols.ts`](src/data/protocols.ts) — add your own by following the same shape.
 
-## Install on a phone
+## Build it yourself
 
 The app is built with [Expo](https://expo.dev) (SDK 58, React Native, Expo Router).
 
@@ -114,15 +162,18 @@ src/lib/          protocol engine, insights, nutrition math, reminders, backup
 __tests__/        unit tests
 ```
 
+## Two editions
+
+- **ASD Buddy** (sideload APK, `.github/workflows/android-apk.yml`): the full app described above.
+- **ASD Companion** (Google Play, `.github/workflows/play-aab.yml`): the same code built with
+  `EXPO_PUBLIC_EDITION=play` and `APP_VARIANT=play`. It never suggests a dose; amounts are typed in by the parent.
+  Own package id (`com.jakeshake.asdcompanion`), no network, notification or storage permissions. Store text, form
+  answers and the privacy policy are in `docs/play-store/`.
+
 ## Support
 
-If this helps your family, you can [buy me a coffee](https://buymeacoffee.com/jakeshake).
+If this helps your family, you can [buy me a coffee](https://buymeacoffee.com/jakeshake) ☕
 
 ## License
 
 MIT
-
-## Two editions
-
-- **ASD Buddy** (sideload APK, `.github/workflows/android-apk.yml`): the full app, including the example Clostridia protocol, dose calculators and the supplement guide.
-- **ASD Companion** (Google Play, `.github/workflows/play-aab.yml`): the same code built with `EXPO_PUBLIC_EDITION=play` and `APP_VARIANT=play`. It is a tracker — it never suggests a dose; amounts are typed in by the parent. Own package id (`com.jakeshake.asdcompanion`), no network/notification/storage permissions. Store text, form answers and a privacy policy are in `docs/play-store/`.
