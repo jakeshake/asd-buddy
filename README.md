@@ -59,7 +59,7 @@ without needing a home server.
   AM/PM, drop-strength setting, B12 note, what to watch for, food rules and next-stage notes.
 - **Smoothie templates** modeled on a methyl-limiting plan, editable ingredient by ingredient, with supplements as
   ingredients.
-- **Supplement library** (~40 products including label-exact multivitamins and gummies) with weight-based ranges and
+- **Supplement library** (30+ products including label-exact multivitamins and gummies) with weight-based ranges and
   Clark's-rule scaling where no pediatric dose exists.
 - **Constipation signal:** a banner and bowel-form tip when stools run hard or none is logged for 48 h.
 - **Milestones tracker** for social, language, play and thinking skills.
