@@ -2,7 +2,7 @@
 
 ## 0. Things to decide first
 - A public contact email for the store listing and privacy policy (it is shown publicly — a dedicated address is nicer than a personal one).
-- Where to host `privacy-policy.html` as a normal public web page (not a PDF, no login). Easiest: a small public GitHub repo with GitHub Pages, or a Google Sites page. Put your email in place of `smojobojo@gmail.com` first.
+- Where to host `privacy-policy.html` as a normal public web page (not a PDF, no login). Easiest: a small public GitHub repo with GitHub Pages, or a Google Sites page. The contact email is already filled in.
 
 ## 1. Create the Play developer account (do this first — it can take days)
 1. Go to play.google.com/console and sign up. One-time fee: US$25.
