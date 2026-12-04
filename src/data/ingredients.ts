@@ -1,5 +1,5 @@
 import { Ingredient, NutrientMap } from '../types';
-import { GI_DEFAULTS, GI_FOODS } from './giFoods';
+import { FLUID_DEFAULTS, GI_DEFAULTS, GI_FOODS } from './giFoods';
 
 // Food values are approximate per-100 g figures from USDA FoodData Central (raw/plain forms).
 // Brands vary (especially plant milks) — users can edit or add their own ingredients.
@@ -820,7 +820,11 @@ export const SUPPLEMENT_INGREDIENTS: Ingredient[] = [
   ),
 ];
 
-const withGi = (i: Ingredient): Ingredient => (GI_DEFAULTS[i.id] && !i.gi ? { ...i, gi: GI_DEFAULTS[i.id] } : i);
+const withGi = (i: Ingredient): Ingredient => ({
+  ...i,
+  ...(GI_DEFAULTS[i.id] && !i.gi ? { gi: GI_DEFAULTS[i.id] } : null),
+  ...(FLUID_DEFAULTS[i.id] ? { fluidOz: FLUID_DEFAULTS[i.id] } : null),
+});
 
 export const DEFAULT_INGREDIENTS: Ingredient[] = [...FOODS, ...SUPPLEMENT_INGREDIENTS].map(withGi).concat(GI_FOODS);
 

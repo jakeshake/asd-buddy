@@ -9,7 +9,7 @@ import { DEFAULT_INGREDIENTS } from '../src/data/ingredients';
 import { lifeStageFor, NUTRIENT_BY_ID, referenceFor } from '../src/data/nutrients';
 import { DEFAULT_SUPPLEMENTS } from '../src/data/supplements';
 import { breakdown, nutrientRows } from '../src/lib/nutrition';
-import { initialData, withDefaults } from '../src/store';
+import { initialData, withDefaults, LIBRARY_VERSION } from '../src/store';
 import { Ingredient } from '../src/types';
 
 const byId = Object.fromEntries(DEFAULT_INGREDIENTS.map((i) => [i.id, i]));
@@ -117,6 +117,6 @@ describe('library migration', () => {
     expect(d.ingredients.find((i) => i.id === 'banana')!.name).toBe('My banana');
     expect(d.recipes[0].items[0].ingredientId).toBe('jarrow-ubiquinol');
     expect(d.supplements.find((s) => s.id === 'coq10-q-needs')!.name).toMatch(/Jarrow/);
-    expect(d.libraryVersion).toBe(6);
+    expect(d.libraryVersion).toBe(LIBRARY_VERSION);
   });
 });

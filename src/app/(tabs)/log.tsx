@@ -1,6 +1,7 @@
 import { PLAY } from '../../edition';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
+import { HydrationCard } from '../../components/Hydration';
 import { Bars, Button, Card, Columns, H2, P, Row, Screen } from '../../components/ui';
 import { addDays, formatClock, formatDay, toISODate } from '../../lib/dates';
 import { isStool } from '../../lib/gi';
@@ -68,6 +69,8 @@ export default function LogHub() {
               </Row>
             </Card>
 
+            <HydrationCard />
+
             <Card>
               <H2 right={<Button small title="+ Log" onPress={() => router.push('/log/sleep')} />}>😴 Sleep</H2>
               <Bars
@@ -131,7 +134,10 @@ export default function LogHub() {
                 Each food carries a gut-load score, so meals feed the gut-load meter and the trigger finder. Smoothies are logged from the
                 Smoothie tab.
               </P>
-              <Button small kind="secondary" title="History" onPress={() => router.push('/history/intake')} />
+              <Row gap={2}>
+                <Button small kind="secondary" title="★ My menu" onPress={() => router.push('/menu')} />
+                <Button small kind="secondary" title="History" onPress={() => router.push('/history/intake')} />
+              </Row>
             </Card>
           </>
         }

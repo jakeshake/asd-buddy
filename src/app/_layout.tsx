@@ -68,6 +68,8 @@ export default function RootLayout() {
         <Stack.Screen name="log/checkin" options={{ title: 'Milestones' }} />
         <Stack.Screen name="log/mood" options={{ title: 'Mood & symptoms', presentation: 'modal' }} />
         <Stack.Screen name="log/food" options={{ title: 'Food', presentation: 'modal' }} />
+        <Stack.Screen name="log/water" options={{ title: 'Water & drinks' }} />
+        <Stack.Screen name="menu" options={{ title: 'My menu' }} />
         <Stack.Screen name="history/[kind]" options={{ title: 'History' }} />
         <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
         <Stack.Screen name="insights" options={{ title: PLAY ? 'Log patterns' : 'Gut insights' }} />

@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { Alert } from '../../lib/alert';
 import { DoseList, PulseStrip } from '../../components/DoseList';
+import { ConstipationFactors, HydrationCard } from '../../components/Hydration';
+import { DEHYDRATION_SIGNS } from '../../lib/hydration';
 import { RegimenChecklist } from '../../components/RegimenChecklist';
 import { Button, Card, Chip, Columns, H2, P, Pill, Progress, Row, Screen, Stat, Tile, ZoneMeter } from '../../components/ui';
 import { MOODS } from '../../data/labels';
@@ -140,6 +142,8 @@ export default function Today() {
       <Columns
         left={
           <>
+            <HydrationCard />
+
             <Card>
               <Row style={{ justifyContent: 'space-between' }}>
                 <H2>Gut load</H2>
@@ -196,11 +200,22 @@ export default function Today() {
         <Card style={{ backgroundColor: colors.warnSoft, borderColor: colors.warnSoft }}>
           <H2>{CONSTIPATION_TITLE}</H2>
           <P>{constipation.text}</P>
+          <ConstipationFactors />
           {CONSTIPATION_SHORT.map((t) => (
             <P key={t} sub small>
               {t}
             </P>
           ))}
+        </Card>
+      )}
+
+      {stoolsToday.filter((b) => b.bristol >= 6).length >= 3 && (
+        <Card style={{ backgroundColor: colors.warnSoft, borderColor: colors.warnSoft }}>
+          <H2>Several loose stools today</H2>
+          <P>Loose stools lose water, so keep offering fluids.</P>
+          <P sub small>
+            {DEHYDRATION_SIGNS}
+          </P>
         </Card>
       )}
 

@@ -47,6 +47,9 @@ export default function IngredientForm() {
   const [values, setValues] = useState<NutrientMap>(() =>
     Object.fromEntries(Object.entries(existing?.perUnit ?? {}).map(([k, v]) => [k, (v ?? 0) * (existing?.kind === 'food' ? 100 : 1)])),
   );
+  const [fiberG, setFiber] = useState<number | undefined>(existing?.fiberG);
+  const [fluidOz, setFluid] = useState<number | undefined>(existing?.fluidOz);
+  const [binding, setBinding] = useState(!!existing?.binding);
   const [portion, setPortion] = useState<number | undefined>(existing?.portions?.[0]?.amount);
 
   const save = () => {
@@ -75,6 +78,9 @@ export default function IngredientForm() {
       gi: points !== undefined ? { points, onsetH: onsetH ?? 4, endH: Math.max(endH ?? 24, (onsetH ?? 4) + 1) } : undefined,
       category: existing?.category ?? (kind === 'food' ? 'My foods' : undefined),
       source: existing?.source ?? 'Custom',
+      fiberG,
+      fluidOz,
+      binding: binding || undefined,
       custom: existing ? existing.custom : true,
       edited: existing && !existing.custom ? true : undefined,
     });
@@ -115,6 +121,23 @@ export default function IngredientForm() {
           <NumberField label="Window closes (h)" value={endH} onChange={setEnd} />
         </Half>
       </Row>
+      <Label>Constipation and fluids (per usual portion)</Label>
+      <Row gap={3}>
+        <Half>
+          <NumberField label="Fiber (g)" value={fiberG} onChange={setFiber} />
+        </Half>
+        <Half>
+          <NumberField label="Drink (fl oz)" value={fluidOz} onChange={setFluid} />
+        </Half>
+      </Row>
+      <Segmented
+        value={binding ? 'yes' : 'no'}
+        onChange={(v) => setBinding(v === 'yes')}
+        options={[
+          { value: 'no', label: 'Not binding' },
+          { value: 'yes', label: 'Low-fiber / binding' },
+        ]}
+      />
       <Label>
         {scale === 100 ? 'Nutrients per 100 g (from the label or USDA)' : `Nutrients per 1 ${kind === 'food' ? foodUnit : unit || 'unit'}`}
       </Label>

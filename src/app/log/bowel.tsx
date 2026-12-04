@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Alert } from '../../lib/alert';
 import { Button, Card, Chip, DateTimeField, Field, Label, P, Row, Screen, Segmented } from '../../components/ui';
+import { ConstipationFactors } from '../../components/Hydration';
 import { BRISTOL } from '../../data/labels';
 import { CONSTIPATION_SHORT, CONSTIPATION_TIPS, CONSTIPATION_TITLE } from '../../lib/bowelAlert';
 import { uid } from '../../lib/dates';
@@ -130,6 +131,7 @@ export default function BowelForm() {
                   • {t}
                 </Text>
               ))}
+              <ConstipationFactors />
             </Card>
           )}
           <Label>Color</Label>

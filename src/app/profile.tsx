@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button, DateTimeField, Field, NumberField, P, Screen, Label, Segmented } from '../components/ui';
 import { lifeStageFor, STAGE_LABEL } from '../data/nutrients';
 import { toISODate } from '../lib/dates';
+import { fluidGoal } from '../lib/hydration';
 import { useStore } from '../store';
 
 export default function Profile() {
@@ -14,6 +15,7 @@ export default function Profile() {
   const [weight, setWeight] = useState(profile.weightLb);
   const [notes, setNotes] = useState(profile.notes ?? '');
   const [sex, setSex] = useState<'male' | 'female' | undefined>(profile.sex);
+  const [fluid, setFluid] = useState(profile.fluidGoalOz);
   const [goal, setGoal] = useState<number | undefined>(profile.sleepGoalH ?? 11);
 
   return (
@@ -46,6 +48,10 @@ export default function Profile() {
       <P sub small>
         Ages 3–5 typically need 10–13 h per 24 h including naps; 6–12 need 9–12 h (AASM).
       </P>
+      <NumberField label="Daily drink goal (fl oz, optional)" value={fluid} onChange={setFluid} />
+      <P sub small>
+        Blank uses the typical amount for age{fluidGoal({ name: '', birthDate: birth ? toISODate(birth) : undefined, sex }) ? ` (${fluidGoal({ name: '', birthDate: birth ? toISODate(birth) : undefined, sex })} oz)` : ''}. Use your clinician’s number if you have one.
+      </P>
       <Field
         label="Notes (diagnoses, allergies, diet)"
         value={notes}
@@ -62,6 +68,7 @@ export default function Profile() {
             weightLb: weight,
             sex,
             sleepGoalH: goal,
+            fluidGoalOz: fluid || undefined,
             notes: notes.trim() || undefined,
           });
           router.back();

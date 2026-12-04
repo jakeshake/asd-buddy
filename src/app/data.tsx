@@ -52,6 +52,7 @@ export default function DataScreen() {
         <Button kind="secondary" small title="Bowel movements" onPress={() => exportCsv('bowel').catch(fail)} />
         <Button kind="secondary" small title="Sleep" onPress={() => exportCsv('sleep').catch(fail)} />
         <Button kind="secondary" small title="Vitals" onPress={() => exportCsv('vitals').catch(fail)} />
+ <Button kind="secondary" small title="Water" onPress={() => exportCsv('fluids').catch(fail)} />
         <Button kind="secondary" small title="Check-ins" onPress={() => exportCsv('checkIns').catch(fail)} />
         <Button kind="secondary" small title="Food & smoothies" onPress={() => exportCsv('intake').catch(fail)} />
       </Card>

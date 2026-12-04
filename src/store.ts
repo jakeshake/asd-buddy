@@ -9,6 +9,7 @@ import { storage } from './lib/storage';
 import {
   BowelEntry,
   CheckInEntry,
+  FluidEntry,
   MilestoneEvent,
   MilestoneNote,
   MilestoneProgress,
@@ -37,6 +38,10 @@ export interface DataState {
   bowel: BowelEntry[];
   checkIns: CheckInEntry[];
   intake: IntakeEntry[];
+  /** plain water drinks */
+  fluids: FluidEntry[];
+  /** ids of the foods this child eats (the short menu in the food log) */
+  myFoods: string[];
   ingredients: Ingredient[];
   recipes: Recipe[];
   supplements: Supplement[];
@@ -71,7 +76,7 @@ export interface FolinicPlan {
   given: Record<string, string>;
 }
 
-type Collection = 'sleep' | 'vitals' | 'bowel' | 'checkIns' | 'intake' | 'recipes' | 'labs' | 'ingredients' | 'supplements' | 'milestoneNotes';
+type Collection = 'sleep' | 'vitals' | 'bowel' | 'checkIns' | 'intake' | 'recipes' | 'labs' | 'ingredients' | 'supplements' | 'milestoneNotes' | 'fluids';
 type ItemOf<K extends Collection> = DataState[K] extends (infer T)[] ? T : never;
 
 interface Actions {
@@ -92,6 +97,7 @@ interface Actions {
   setDailyRecipeIds: (ids: string[]) => void;
   replaceAll: (data: DataState) => void;
   resetLibrary: () => void;
+  setMyFood: (ids: string[], on: boolean) => void;
   setMilestone: (itemId: string, status: MilestoneState | null) => void;
   setMilestoneFocus: (month: string, text: string) => void;
   setFolinic: (patch: Partial<FolinicPlan>) => void;
@@ -109,6 +115,8 @@ export const initialData = (): DataState => ({
   bowel: [],
   checkIns: [],
   intake: [],
+  fluids: [],
+  myFoods: [],
   ingredients: DEFAULT_INGREDIENTS,
   recipes: [],
   supplements: DEFAULT_SUPPLEMENTS,
@@ -129,7 +137,7 @@ export const initialData = (): DataState => ({
 
 /** Add any built-in library items that are missing (new app versions ship more). */
 /** Bump when built-in library items change; unedited built-ins are then refreshed on load. */
-export const LIBRARY_VERSION = 6;
+export const LIBRARY_VERSION = 7;
 
 /** Built-in ingredient ids that were replaced: old id -> new id. */
 const RENAMED_INGREDIENTS: Record<string, string> = { qneeds: 'jarrow-ubiquinol', 'nordic-dha-adult': 'nordic-dha' };
@@ -157,9 +165,14 @@ export function withDefaults(d: DataState): DataState {
     ...base,
     libraryVersion: LIBRARY_VERSION,
     ingredients: merge(d.ingredients ?? [], DEFAULT_INGREDIENTS, RENAMED_INGREDIENTS).map((i) => {
-      // older backups: fill in gut-load estimates the parent hasn't set yet
-      const def = !i.gi ? DEFAULT_INGREDIENTS.find((x) => x.id === i.id) : undefined;
-      return def?.gi ? { ...i, gi: def.gi, category: i.category ?? def.category } : i;
+      // older backups and edited built-ins: fill in estimates added since, without overwriting the parent's
+      const def = DEFAULT_INGREDIENTS.find((x) => x.id === i.id);
+      if (!def) return i;
+      const add: Partial<typeof i> = {};
+      if (!i.gi && def.gi) Object.assign(add, { gi: def.gi, category: i.category ?? def.category });
+      for (const k of ['fiberG', 'fluidOz', 'binding'] as const)
+        if (i.edited && i[k] === undefined && def[k] !== undefined) Object.assign(add, { [k]: def[k] });
+      return Object.keys(add).length ? { ...i, ...add } : i;
     }),
     supplements: merge(d.supplements ?? [], DEFAULT_SUPPLEMENTS, RENAMED_SUPPLEMENTS),
     regimen: (base.regimen ?? []).map((r) => (refresh && RENAMED_SUPPLEMENTS[r.supplementId] ? { ...r, supplementId: RENAMED_SUPPLEMENTS[r.supplementId] } : r)),
@@ -246,6 +259,10 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
         if (at) given[key] = at;
         else delete given[key];
         set({ folinic: { ...get().folinic, given } });
+      },
+      setMyFood: (ids, on) => {
+        const rest = get().myFoods.filter((x) => !ids.includes(x));
+        set({ myFoods: on ? [...rest, ...ids] : rest });
       },
       setDailyStack: (items) => set({ dailyStack: items }),
       setDailyRecipeIds: (ids) => set({ dailyRecipeIds: ids }),

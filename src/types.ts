@@ -11,6 +11,8 @@ export interface ChildProfile {
   weightLb?: number;
   /** nightly sleep goal in hours */
   sleepGoalH?: number;
+  /** daily drink goal in fl oz (e.g. from a clinician); otherwise set by age */
+  fluidGoalOz?: number;
   notes?: string;
   /** a clinician advised limiting methyl donors (shows the methyl-load warnings) */
   limitMethyl?: boolean;
@@ -42,6 +44,13 @@ export interface VitalsEntry {
   /** how cooperative the child was during the reading */
   compliance?: 'full' | 'partial' | 'none';
   notes?: string;
+}
+
+/** A drink of plain water. Other drinks are logged as food so they also count toward gut load. */
+export interface FluidEntry {
+  id: string;
+  ts: ISODateTime;
+  oz: number;
 }
 
 export type StoolColor = 'brown' | 'yellow' | 'green' | 'black' | 'red' | 'pale' | 'other';
@@ -106,6 +115,11 @@ export interface Ingredient {
   gi?: GiProfile;
   /** food-log category, e.g. "Fruit" */
   category?: string;
+  /** rough fibre (g) and drinkable fluid (fl oz) in one standard portion */
+  fiberG?: number;
+  fluidOz?: number;
+  /** low-fibre, processed, meat or dairy food that can firm stools */
+  binding?: boolean;
   source?: string;
   custom?: boolean;
   /** a built-in item the parent changed (kept when the library updates) */

@@ -70,7 +70,7 @@ export default function VitalsForm() {
           <NumberField label="SpO₂ (%)" value={spo2} onChange={setSpo2} decimals={false} />
         </Half>
         <Half>
-          <NumberField label="Water today (oz)" value={waterOz} onChange={setWater} />
+          {existing?.waterOz !== undefined ? <NumberField label="Water today (oz)" value={waterOz} onChange={setWater} /> : null}
         </Half>
       </Row>
       <P sub small>

@@ -2,7 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button, Card, Chip, DateTimeField, Field, Label, P, Row, Screen, Segmented } from '../../components/ui';
+import { FoodRow } from '../../components/FoodRow';
 import { uid } from '../../lib/dates';
+import { groupFoods, loggable, searchFoods } from '../../lib/foodList';
 import { useStore } from '../../store';
 import { colors, scoreColor, space } from '../../theme';
 import { Ingredient, IntakeEntry } from '../../types';
@@ -31,7 +33,7 @@ export default function FoodForm() {
   const [newScore, setNewScore] = useState(2);
   const [notes, setNotes] = useState(existing?.notes ?? '');
 
-  const foods = useMemo(() => s.ingredients.filter((i) => i.gi || i.kind === 'food'), [s.ingredients]);
+  const foods = useMemo(() => loggable(s.ingredients), [s.ingredients]);
   const recentIds = useMemo(() => {
     const counts = new Map<string, number>();
     for (const e of s.intake)
@@ -43,33 +45,13 @@ export default function FoodForm() {
   }, [s.intake]);
 
   const byId = Object.fromEntries(s.ingredients.map((i) => [i.id, i]));
-  const nq = q.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const matches = nq
-    ? foods
-        .filter((f) =>
-          f.name
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, '')
-            .includes(nq),
-        )
-        .slice(0, 12)
-    : [];
-  const ORDER = [
-    'My foods',
-    'Fruit',
-    'Grains',
-    'Protein',
-    'Vegetables',
-    'Dairy',
-    'Snacks',
-    'Spreads',
-    'Smoothie ingredients',
-    'Supplements',
-  ];
-  const categories = [...new Set(foods.map((f) => f.category ?? (f.kind === 'supplement' ? 'Supplements' : 'Smoothie ingredients')))].sort(
-    (a, b) => ((ORDER.indexOf(a) + 99) % 99) - ((ORDER.indexOf(b) + 99) % 99),
-  );
-  const [cat, setCat] = useState<string>(categories.includes('Fruit') ? 'Fruit' : categories[0]);
+  const menu = foods.filter((f) => s.myFoods.includes(f.id));
+  const [view, setView] = useState<'menu' | 'all'>(s.myFoods.length ? 'menu' : 'all');
+  const matches = searchFoods(foods, q, s.myFoods).slice(0, 15);
+  const groups = groupFoods(foods);
+  const [cat, setCat] = useState<string>(groups[0]?.category);
+  const isAdded = (fid: string) => lines.some((l) => l.ingredientId === fid);
+  const row = (f: Ingredient) => <FoodRow key={f.id} f={f} added={isAdded(f.id)} onPress={() => add(f)} />;
 
   const add = (ing: Ingredient) => {
     if (lines.some((l) => l.ingredientId === ing.id)) return;
@@ -91,6 +73,7 @@ export default function FoodForm() {
       custom: true,
     };
     s.upsert('ingredients', ing);
+    s.setMyFood([ing.id], true); // a food typed in by the parent is one the child eats
     add(ing);
   };
   const setPortion = (i: number, portion: number) => setLines(lines.map((l, j) => (j === i ? { ...l, portion } : l)));
@@ -153,9 +136,7 @@ export default function FoodForm() {
       <Field placeholder="Search foods or type a new one…" value={q} onChangeText={setQ} />
       {q.trim() ? (
         <View style={{ gap: space(1) }}>
-          {matches.map((f) => (
-            <FoodRow key={f.id} f={f} onPress={() => add(f)} />
-          ))}
+          {matches.map(row)}
           {!matches.some((m) => m.name.toLowerCase() === q.trim().toLowerCase()) && (
             <Card>
               <Text style={{ color: colors.ink, fontWeight: '600' }}>Add "{q.trim()}" as a new food</Text>
@@ -167,38 +148,57 @@ export default function FoodForm() {
         </View>
       ) : (
         <>
-          {recentIds.length > 0 && (
+          <Segmented
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'menu', label: `★ My menu (${menu.length})` },
+              { value: 'all', label: 'All foods' },
+            ]}
+          />
+          <P sub small>
+            Dot = gut score (green gentle → red high). ☆ adds a food to My menu. Long-press to change its score.
+          </P>
+          {view === 'menu' ? (
             <>
-              <Label>Frequent</Label>
+              {menu.length === 0 && (
+                <P>Pick the foods your child actually eats once, and only those show here.</P>
+              )}
+              {groupFoods(menu).map((g) => (
+                <View key={g.category} style={{ gap: space(1) }}>
+                  <Label>{g.category}</Label>
+                  {g.foods.map(row)}
+                </View>
+              ))}
+              <Button
+                small
+                kind="secondary"
+                title={menu.length ? 'Edit my menu' : 'Choose foods'}
+                onPress={() => router.push('/menu')}
+              />
+            </>
+          ) : (
+            <>
+              {recentIds.length > 0 && (
+                <>
+                  <Label>Frequent</Label>
+                  <Row wrap gap={2}>
+                    {recentIds
+                      .filter((rid) => byId[rid])
+                      .map((rid) => (
+                        <Chip key={rid} label={byId[rid].name} selected={isAdded(rid)} onPress={() => add(byId[rid])} />
+                      ))}
+                  </Row>
+                </>
+              )}
               <Row wrap gap={2}>
-                {recentIds
-                  .filter((rid) => byId[rid])
-                  .map((rid) => (
-                    <Chip
-                      key={rid}
-                      label={byId[rid].name}
-                      selected={lines.some((l) => l.ingredientId === rid)}
-                      onPress={() => add(byId[rid])}
-                    />
-                  ))}
+                {groups.map((g) => (
+                  <Chip key={g.category} label={g.category} selected={cat === g.category} onPress={() => setCat(g.category)} color={colors.ink} />
+                ))}
               </Row>
+              <View style={{ gap: space(1) }}>{groups.find((g) => g.category === cat)?.foods.map(row)}</View>
             </>
           )}
-          <P sub small>
-            Colored dot = gut score (green gentle → red high). Long-press a food to change its score.
-          </P>
-          <Row wrap gap={2}>
-            {categories.map((c) => (
-              <Chip key={c} label={c} selected={cat === c} onPress={() => setCat(c)} color={colors.ink} />
-            ))}
-          </Row>
-          <View style={{ gap: space(1) }}>
-            {foods
-              .filter((f) => (f.category ?? (f.kind === 'supplement' ? 'Supplements' : 'Smoothie ingredients')) === cat)
-              .map((f) => (
-                <FoodRow key={f.id} f={f} onPress={() => add(f)} />
-              ))}
-          </View>
         </>
       )}
 
@@ -229,35 +229,5 @@ export default function FoodForm() {
         />
       )}
     </Screen>
-  );
-}
-
-function FoodRow({ f, onPress }: { f: Ingredient; onPress: () => void }) {
-  const pts = f.gi?.points;
-  return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={() => router.push({ pathname: '/ingredient', params: { id: f.id } })}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space(3),
-        padding: space(3),
-        borderRadius: 12,
-        backgroundColor: pressed ? colors.primarySoft : colors.card,
-        borderWidth: 1,
-        borderColor: colors.line,
-      })}
-    >
-      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: pts === undefined ? colors.line : scoreColor(pts) }} />
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.ink }}>{f.name}</Text>
-        <Text style={{ color: colors.faint, fontSize: 12 }}>
-          {f.portions?.[0]?.label ?? ''}
-          {pts !== undefined ? ` · ${pts} pts${f.gi?.estimate ? ' (est.)' : ''}` : ''}
-        </Text>
-      </View>
-      <Text style={{ color: colors.primary, fontSize: 20 }}>+</Text>
-    </Pressable>
   );
 }

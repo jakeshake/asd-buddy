@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Card, Empty, H2, P, Progress, Row, Screen, Segmented, Stat } from '../components/ui';
 import { addDays, formatDay, toISODate } from '../lib/dates';
 import { beforeAfterStarts, findTriggers, summarizeStools } from '../lib/insights';
+import { hydrationVsStools } from '../lib/hydration';
 import { dayStatus } from '../lib/protocolEngine';
 import { useStore } from '../store';
 import { colors } from '../theme';
@@ -25,6 +26,9 @@ export default function Insights() {
     .filter((t) => t.lift <= 0)
     .slice(-4)
     .reverse();
+
+  const water = hydrationVsStools(s, stools);
+  const hardPct = (g: { stools: number; hard: number }) => pct(g.stools ? g.hard / g.stools : null);
 
   // protocol ON vs OFF
   const run = s.runs.find((r) => r.id === s.activeRunId) ?? s.runs[0];
@@ -101,6 +105,26 @@ export default function Insights() {
           </P>
         )}
       </Card>
+
+      {water && (
+        <Card>
+          <H2>Fluids vs hard stools</H2>
+          {water.low.stools + water.ok.stools === 0 ? (
+            <Empty text="Track water for a few days to compare." />
+          ) : (
+            <>
+              <Row gap={3}>
+                <Stat label="After low-fluid days" value={hardPct(water.low)} sub={`hard · ${water.low.stools} stools`} />
+                <Stat label="After better days" value={hardPct(water.ok)} sub={`hard · ${water.ok.stools} stools`} />
+              </Row>
+              <P sub small>
+                Share of stools that were type 1–2, by drinks on the 2 days before (low = under 75% of goal).
+                {water.low.stools < 5 || water.ok.stools < 5 ? ' Too few stools in one group to read much into it yet.' : ' A pattern, not proof.'}
+              </P>
+            </>
+          )}
+        </Card>
+      )}
 
       {onOff && (
         <Card>
