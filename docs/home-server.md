@@ -3,6 +3,10 @@
 Run ASD Buddy on your own server to use it in a computer browser and keep it synced with the Android app.
 One container holds one family's record.
 
+![ASD Buddy in a computer browser](screenshots/computer-today.png)
+
+*Screenshots use made-up demo data.*
+
 ## Install on Unraid
 
 1. Copy the template to the flash drive (Unraid terminal):
@@ -12,9 +16,16 @@ One container holds one family's record.
      https://raw.githubusercontent.com/jakeshake/asd-buddy/main/unraid/asd-buddy.xml
    ```
 
+   The template is also published in [jakeshake/unraid-templates](https://github.com/jakeshake/unraid-templates).
+
 2. Docker → **Add Container** → Template: **asd-buddy** → **Apply**.
 3. Open the container **Log** and copy the sync key (also in `appdata/asd-buddy/sync-key.txt`).
 4. Open the Web UI and enter the key.
+
+## Updating
+
+On Unraid: **Docker → Check for Updates → apply update** on `asd-buddy`. With plain Docker, pull the image and recreate
+the container with the same `/data` volume. Update the phone app at the same time.
 
 ## Plain Docker
 

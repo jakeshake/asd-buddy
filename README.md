@@ -22,6 +22,13 @@ without needing a home server.
   <img src="docs/screenshots/sleep.png" width="170" />
 </p>
 
+<p>
+  <img src="docs/screenshots/my-menu.png" width="170" />
+  <img src="docs/screenshots/kid-foods.png" width="170" />
+  <img src="docs/screenshots/water.png" width="170" />
+  <img src="docs/screenshots/constipation.png" width="170" />
+</p>
+
 *Screenshots use made-up demo data.*
 
 ## Download (Android, sideload)
@@ -38,13 +45,40 @@ without needing a home server.
 
 ## On a computer (Docker / Unraid)
 
-Run the optional [home server](docs/home-server.md) to use the same app in a computer browser, with a wider layout,
-and keep it synced with your phone.
+The optional **home server** is a small Docker container (`ghcr.io/jakeshake/asd-buddy`) that serves the same app to a
+computer browser, with a wider layout, and keeps it synced with your phone. Your data stays on your own machine.
+
+<p>
+  <img src="docs/screenshots/computer-today.png" width="400" />
+  <img src="docs/screenshots/computer-log.png" width="400" />
+</p>
+<p>
+  <img src="docs/screenshots/computer-insights.png" width="400" />
+</p>
+
+- **Type on a real keyboard.** Log and review at the desk; entries show up on the phone while the app is open.
+- **Works offline on the phone.** It syncs when the app is opened, shortly after a change, and periodically while open.
+- **Protected by a sync key,** generated on first start (or set your own). The server keeps automatic backups.
+- **One container per family.** It speaks plain HTTP: keep it on your home network, or put HTTPS or a VPN in front of it.
+
+Quick start:
+
+```bash
+docker run -d --name asd-buddy -p 8420:8420 -v /path/to/data:/data --restart unless-stopped ghcr.io/jakeshake/asd-buddy:latest
+docker logs asd-buddy   # shows the sync key
+```
+
+Then open `http://<server-ip>:8420`, enter the key, and on the phone go to **More → Home server sync**.
+Full instructions, including **Unraid**, are in the [home server guide](docs/home-server.md).
 
 ## Why it's useful
 
 - **One place for the daily picture.** Today shows the gut-load meter, sleep vs goal, mood, nutrient progress, supplement
   check-offs and the next protocol dose at a glance.
+- **Quick food logging for picky eaters.** About 180 foods, including everyday kid foods, with estimated gut scores.
+  Star the ones your child actually eats and the food log opens to that short **My menu**.
+- **Check whether low fluids could be part of constipation.** Track water and drinks against an age-based goal; for hard
+  stools the app shows whether fluids, fiber or binding foods looked off in the days before. A pattern, not a diagnosis.
 - **Find triggers with data, not memory.** Gut insights compare stools 6–48 h after each food and supplement against
   all other stools, pulse ON vs OFF days, and before vs after each supplement start.
 - **Run a protocol without losing track.** Day-by-day checklists, ON/OFF pulse days, dose reminders and adherence
