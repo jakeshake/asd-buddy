@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { Button, Card, Chip, DateTimeField, Field, Label, P, Row, Screen, Segmented } from '../../components/ui';
 import { BRISTOL } from '../../data/labels';
 import { CONSTIPATION_SHORT, CONSTIPATION_TIPS, CONSTIPATION_TITLE } from '../../lib/bowelAlert';

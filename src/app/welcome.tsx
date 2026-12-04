@@ -1,7 +1,7 @@
 import { APP_NAME, PLAY } from '../edition';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Button, Card, Field, H1, H2, P, Screen } from '../components/ui';
 import { useStore } from '../store';
 import { colors } from '../theme';
@@ -9,7 +9,10 @@ import { colors } from '../theme';
 export default function Welcome() {
   const accept = useStore((s) => s.acceptDisclaimer);
   const setProfile = useStore((s) => s.setProfile);
-  const [name, setName] = useState(useStore.getState().profile.name);
+  const savedName = useStore((s) => s.profile.name);
+  // a synced name can arrive after this screen opens, so only what was typed here is saved
+  const [typed, setName] = useState<string>();
+  const name = typed ?? savedName;
 
   return (
     <Screen>
@@ -21,8 +24,14 @@ export default function Welcome() {
           : "A private, on-device log for your child's sleep, vitals, gut health, nutrition and supplement protocols — built by a parent, for parents."}
       </P>
       <Card>
-        <H2>Your data stays on this phone</H2>
-        <P sub>There are no accounts and nothing is uploaded. Use Backup &amp; export to save a copy or move to a new phone.</P>
+        <H2>{Platform.OS === 'web' ? 'Your data stays on your server' : 'Your data stays on this phone'}</H2>
+        <P sub>
+          {Platform.OS === 'web'
+            ? 'This browser shares one record with the ASD Buddy server you host, and keeps its own copy until you sign out under More → Home server sync.'
+            : PLAY
+              ? 'There are no accounts and nothing is uploaded. Use Backup & export to save a copy or move to a new phone.'
+              : 'There are no accounts and nothing is uploaded, unless you turn on sync with a server you host. Use Backup & export to save a copy or move to a new phone.'}
+        </P>
       </Card>
       <Card style={{ backgroundColor: colors.warnSoft, borderColor: colors.warnSoft }}>
         <H2>{PLAY ? 'A tracker, not medical advice' : 'Not medical advice'}</H2>
@@ -43,7 +52,7 @@ export default function Welcome() {
       <Button
         title="I understand — get started"
         onPress={() => {
-          setProfile({ name: name.trim() });
+          if (typed !== undefined) setProfile({ name: typed.trim() });
           accept();
           router.replace('/');
         }}

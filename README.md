@@ -2,9 +2,9 @@
 
 # ASD Buddy
 
-**A private, on-device tracker for parents of autistic kids** — sleep, bowel and gut load, vitals, milestones, a smoothie
+**A private tracker for parents of autistic kids** — sleep, bowel and gut load, vitals, milestones, a smoothie
 and supplement nutrient builder, and a timed protocol runner with a folinic acid titration calculator. No accounts, no
-servers, no analytics: everything stays on your phone.
+cloud, no analytics: everything stays on your phone, or syncs with a server you run yourself.
 
 It started as two Home Assistant dashboards I built for my own son. This app gives other parents the same tools
 without needing a home server.
@@ -36,6 +36,11 @@ without needing a home server.
   drops the Clostridia protocol, the folinic acid calculator, dose suggestions and the supplement guide, and you
   enter any amounts yourself. **This repo's ASD Buddy is the full version** with all of those included.
 
+## On a computer (Docker / Unraid)
+
+Run the optional [home server](docs/home-server.md) to use the same app in a computer browser, with a wider layout,
+and keep it synced with your phone.
+
 ## Why it's useful
 
 - **One place for the daily picture.** Today shows the gut-load meter, sleep vs goal, mood, nutrient progress, supplement
@@ -49,7 +54,7 @@ without needing a home server.
 - **Know what's going in.** The smoothie builder and Daily Totals add up ~38 nutrients against age-based RDA/AI and
   upper limits, flag anything over (iron, magnesium and so on), and show a methyl load for families limiting methyl donors.
 - **Bring something useful to the clinician.** CSV exports and a full JSON backup.
-- **Private by design.** No accounts, no cloud, no tracking.
+- **Private by design.** No accounts, no cloud, no tracking. Sync is off unless you point it at your own server.
 
 ## Highlights of the full version
 
@@ -89,7 +94,8 @@ without needing a home server.
 | **Lab results** | Track OAT markers like HPHPA and 4-cresol over time. |
 | **Backup & export** | Full JSON backup/restore (move phones) and CSV exports to share with a doctor. |
 
-Everything is stored on the phone (AsyncStorage). There are no accounts, servers or analytics.
+Everything is stored on the phone. There are no accounts or analytics, and nothing leaves the phone unless you turn on
+[home server sync](docs/home-server.md).
 
 ### Included protocol template
 
@@ -158,7 +164,8 @@ The script removes child-specific numbers; weight-based doses are recalculated i
 src/app/          screens (Expo Router — every file is a route)
 src/components/   shared UI
 src/data/         supplement library, ingredients, nutrients/RDAs, protocol templates
-src/lib/          protocol engine, insights, nutrition math, reminders, backup
+src/lib/          protocol engine, insights, nutrition math, reminders, backup, sync
+server/           home server (web app + sync API, no dependencies)
 __tests__/        unit tests
 ```
 
@@ -167,7 +174,7 @@ __tests__/        unit tests
 - **ASD Buddy** (sideload APK, `.github/workflows/android-apk.yml`): the full app described above.
 - **ASD Companion** (Google Play, `.github/workflows/play-aab.yml`): the same code built with
   `EXPO_PUBLIC_EDITION=play` and `APP_VARIANT=play`. It never suggests a dose; amounts are typed in by the parent.
-  Own package id (`com.jakeshake.asdcompanion`), no network, notification or storage permissions. Store text, form
+  No home server sync. Own package id (`com.jakeshake.asdcompanion`), no network, notification or storage permissions. Store text, form
   answers and the privacy policy are in `docs/play-store/`.
 
 ## Support

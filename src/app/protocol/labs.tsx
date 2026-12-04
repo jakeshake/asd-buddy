@@ -1,6 +1,7 @@
 import { PLAY } from '../../edition';
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { Bars, Button, Card, DateTimeField, Empty, Field, H2, NumberField, P, Row, Screen } from '../../components/ui';
 import { formatDay, toISODate, uid } from '../../lib/dates';
 import { activeRun, useStore } from '../../store';

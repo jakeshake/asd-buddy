@@ -1,10 +1,11 @@
 import { PLAY } from '../../edition';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { DoseList, PulseStrip } from '../../components/DoseList';
 import { RegimenChecklist } from '../../components/RegimenChecklist';
-import { Button, Card, Chip, H2, P, Pill, Progress, Row, Screen, Stat, Tile, ZoneMeter } from '../../components/ui';
+import { Button, Card, Chip, Columns, H2, P, Pill, Progress, Row, Screen, Stat, Tile, ZoneMeter } from '../../components/ui';
 import { MOODS } from '../../data/labels';
 import { lifeStageFor } from '../../data/nutrients';
 import { lbToKg } from '../../lib/regimen';
@@ -17,6 +18,7 @@ import { childWeight } from '../../lib/dosing';
 import { refreshReminders } from '../../lib/notifications';
 import { dayStatus, scheduleForDate, totalDays, upcomingPattern } from '../../lib/protocolEngine';
 import { activeRun, useStore } from '../../store';
+import { SyncBanner } from '../../components/SyncBanner';
 import { colors, space } from '../../theme';
 
 const RISK_STYLE = {
@@ -87,7 +89,7 @@ export default function Today() {
           : `${Math.round(gi.hoursSinceLeak / 24)} d`;
 
   return (
-    <Screen topInset>
+    <Screen topInset broad>
       <Row style={{ justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}>
           <P sub small>
@@ -133,34 +135,39 @@ export default function Today() {
         <Tile emoji="📈" label="Insights" onPress={() => router.push('/insights')} tint={colors.primarySoft} />
       </Row>
 
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <H2>Gut load</H2>
-          <Pill text={risk.text} color={risk.color} bg={risk.bg} />
-        </Row>
-        <ZoneMeter label="Last 4 hours" value={gi.load4} {...LOAD_THRESHOLDS[4]} />
-        <ZoneMeter label="Last 24 hours" value={gi.load24} {...LOAD_THRESHOLDS[24]} />
-        <Row gap={3}>
-          <Stat label="6 h load" value={String(gi.load6)} />
-          <Stat label="12 h load" value={String(gi.load12)} />
-          <Stat label="Last leak" value={sinceLeak} sub={gi.hoursSinceLeak === null ? 'none logged' : 'ago'} />
-        </Row>
-        {gi.overflow && (
-          <View style={{ backgroundColor: colors.warnSoft, borderRadius: 10, padding: space(3) }}>
-            <Text style={{ color: colors.warn, fontWeight: '700' }}>Possible overflow</Text>
-            <P small>{gi.overflowNote}</P>
-          </View>
-        )}
-        {gi.active.length > 0 && (
+      <SyncBanner />
+
+      <Columns
+        left={
           <>
-            <P sub small>
-              Acting now
-            </P>
-            <Row wrap gap={1.5}>
-              {gi.active.slice(0, 6).map((e, i) => (
-                <Chip key={i} label={`${e.name} · ${+e.points.toFixed(1)}`} />
-              ))}
-            </Row>
+            <Card>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <H2>Gut load</H2>
+                <Pill text={risk.text} color={risk.color} bg={risk.bg} />
+              </Row>
+              <ZoneMeter label="Last 4 hours" value={gi.load4} {...LOAD_THRESHOLDS[4]} />
+              <ZoneMeter label="Last 24 hours" value={gi.load24} {...LOAD_THRESHOLDS[24]} />
+              <Row gap={3}>
+                <Stat label="6 h load" value={String(gi.load6)} />
+                <Stat label="12 h load" value={String(gi.load12)} />
+                <Stat label="Last leak" value={sinceLeak} sub={gi.hoursSinceLeak === null ? 'none logged' : 'ago'} />
+              </Row>
+              {gi.overflow && (
+                <View style={{ backgroundColor: colors.warnSoft, borderRadius: 10, padding: space(3) }}>
+                  <Text style={{ color: colors.warn, fontWeight: '700' }}>Possible overflow</Text>
+                  <P small>{gi.overflowNote}</P>
+                </View>
+              )}
+              {gi.active.length > 0 && (
+                <>
+                  <P sub small>
+                    Acting now
+                  </P>
+                  <Row wrap gap={1.5}>
+                    {gi.active.slice(0, 6).map((e, i) => (
+                      <Chip key={i} label={`${e.name} · ${+e.points.toFixed(1)}`} />
+                    ))}
+                  </Row>
           </>
         )}
         {gi.upcoming.length > 0 && (
@@ -205,55 +212,61 @@ export default function Today() {
           <P sub>Start a timed protocol (like the Clostridia pulse) to get a daily checklist and reminders.</P>
         </Card>
       )}
-
-      <Card>
-        <H2 right={<Button small kind="ghost" title="History" onPress={() => router.push('/history/sleep')} />}>Sleep & mood</H2>
-        <Row gap={3}>
-          <Stat
-            label={sleep.last?.night === addDays(today, -1) ? 'Last night' : 'Last logged'}
-            value={sleep.lastHours !== null ? `${sleep.lastHours.toFixed(1)} h` : '—'}
-            sub={sleep.pctOfGoal !== null ? `${Math.round(sleep.pctOfGoal)}% of ${s.profile.sleepGoalH ?? 11} h goal` : 'not logged'}
-          />
-          <Stat label="4-night avg" value={sleep.avg4 !== null ? `${sleep.avg4.toFixed(1)} h` : '—'} />
-          <Stat label="8-night avg" value={sleep.avg8 !== null ? `${sleep.avg8.toFixed(1)} h` : '—'} />
-        </Row>
-        {sleep.pctOfGoal !== null && <Progress pct={sleep.pctOfGoal} color={colors.sleep} />}
-        <Row gap={2}>
-          <Text style={{ fontSize: 26 }}>{checkIn ? MOODS[checkIn.mood - 1] : '·'}</Text>
-          <View style={{ flex: 1 }}>
-            <P sub small>
-              {checkIn ? checkIn.notes || `${checkIn.tags.length} things noted today` : 'No mood logged yet today.'}
-            </P>
-          </View>
-          <Button small kind="secondary" title={checkIn ? 'Edit mood' : 'Log mood'} onPress={() => router.push('/log/mood')} />
-        </Row>
-      </Card>
-
-      <Card>
-        <H2 right={<Button small kind="ghost" title="Daily totals →" onPress={() => router.push('/totals')} />}>Nutrition today</H2>
-        {intakeToday.every((i) => !Object.keys(i.nutrients).length) ? (
-          <P sub small>
-            Log a smoothie to see nutrient totals.
-          </P>
-        ) : (
-          nutrients.map((r) => (
-            <View key={r.id} style={{ gap: 3 }}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <P small>{r.name}</P>
-                <P small sub>
-                  {r.pctRda !== undefined ? `${Math.round(r.pctRda)}% of daily need` : ''}
-                </P>
+          </>
+        }
+        right={
+          <>
+            <Card>
+              <H2 right={<Button small kind="ghost" title="History" onPress={() => router.push('/history/sleep')} />}>Sleep & mood</H2>
+              <Row gap={3}>
+                <Stat
+                  label={sleep.last?.night === addDays(today, -1) ? 'Last night' : 'Last logged'}
+                  value={sleep.lastHours !== null ? `${sleep.lastHours.toFixed(1)} h` : '—'}
+                  sub={sleep.pctOfGoal !== null ? `${Math.round(sleep.pctOfGoal)}% of ${s.profile.sleepGoalH ?? 11} h goal` : 'not logged'}
+                />
+                <Stat label="4-night avg" value={sleep.avg4 !== null ? `${sleep.avg4.toFixed(1)} h` : '—'} />
+                <Stat label="8-night avg" value={sleep.avg8 !== null ? `${sleep.avg8.toFixed(1)} h` : '—'} />
               </Row>
-              <Progress pct={r.pctRda ?? 0} color={r.level === 'low' ? colors.warn : colors.primary} />
-            </View>
-          ))
-        )}
-      </Card>
+              {sleep.pctOfGoal !== null && <Progress pct={sleep.pctOfGoal} color={colors.sleep} />}
+              <Row gap={2}>
+                <Text style={{ fontSize: 26 }}>{checkIn ? MOODS[checkIn.mood - 1] : '·'}</Text>
+                <View style={{ flex: 1 }}>
+                  <P sub small>
+                    {checkIn ? checkIn.notes || `${checkIn.tags.length} things noted today` : 'No mood logged yet today.'}
+                  </P>
+                </View>
+                <Button small kind="secondary" title={checkIn ? 'Edit mood' : 'Log mood'} onPress={() => router.push('/log/mood')} />
+              </Row>
+            </Card>
 
-      <Card>
-        <H2 right={<Button small kind="ghost" title="Manage" onPress={() => router.push('/regimen')} />}>Daily supplements</H2>
-        <RegimenChecklist date={today} />
-      </Card>
+            <Card>
+              <H2 right={<Button small kind="ghost" title="Daily totals →" onPress={() => router.push('/totals')} />}>Nutrition today</H2>
+              {intakeToday.every((i) => !Object.keys(i.nutrients).length) ? (
+                <P sub small>
+                  Log a smoothie to see nutrient totals.
+                </P>
+              ) : (
+                nutrients.map((r) => (
+                  <View key={r.id} style={{ gap: 3 }}>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <P small>{r.name}</P>
+                      <P small sub>
+                        {r.pctRda !== undefined ? `${Math.round(r.pctRda)}% of daily need` : ''}
+                      </P>
+                    </Row>
+                    <Progress pct={r.pctRda ?? 0} color={r.level === 'low' ? colors.warn : colors.primary} />
+                  </View>
+                ))
+              )}
+            </Card>
+
+            <Card>
+              <H2 right={<Button small kind="ghost" title="Manage" onPress={() => router.push('/regimen')} />}>Daily supplements</H2>
+              <RegimenChecklist date={today} />
+            </Card>
+          </>
+        }
+      />
     </Screen>
   );
 }

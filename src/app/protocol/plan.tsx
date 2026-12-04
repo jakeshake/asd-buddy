@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Alert, Text } from 'react-native';
+import { Text } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { NeedsList, TypicalDay, WeekRoadmap, WeightNote } from '../../components/ProtocolPlan';
 import { Button, Card, Chip, Empty, H2, P, Row, Screen } from '../../components/ui';
 import { formatDay } from '../../lib/dates';

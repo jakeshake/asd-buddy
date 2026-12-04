@@ -25,5 +25,6 @@ module.exports = ({ config }) => ({
         }
       : {}),
   },
-  plugins: config.plugins,
+  // the full edition may sync with a home server on the local network over plain http
+  plugins: play ? config.plugins : [...config.plugins, ['expo-build-properties', { android: { usesCleartextTraffic: true } }]],
 });

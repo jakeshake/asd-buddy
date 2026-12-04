@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>asd-buddy</Name>
+  <Repository>ghcr.io/jakeshake/asd-buddy:latest</Repository>
+  <Registry>https://github.com/jakeshake/asd-buddy/pkgs/container/asd-buddy</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/jakeshake/asd-buddy/issues</Support>
+  <Project>https://github.com/jakeshake/asd-buddy</Project>
+  <Overview>Home server for ASD Buddy, a private tracker for parents of autistic kids (sleep, gut health, vitals, nutrition, supplements and protocols). Use it in a computer browser and keep it synced with the Android app. Not medical advice.</Overview>
+  <Category>HomeAutomation: Productivity:</Category>
+  <WebUI>http://[IP]:[PORT:8420]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/jakeshake/asd-buddy/main/unraid/asd-buddy.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/jakeshake/asd-buddy/main/assets/icon.png</Icon>
+  <DonateLink>https://buymeacoffee.com/jakeshake</DonateLink>
+  <DonateText>Buy me a coffee</DonateText>
+  <Config Name="Web UI port" Target="8420" Default="8420" Mode="tcp" Description="Web app and sync" Type="Port" Display="always" Required="true" Mask="false">8420</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/asd-buddy" Mode="rw" Description="Synced data, sync key and automatic backups" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/asd-buddy</Config>
+  <Config Name="Sync key" Target="SYNC_KEY" Default="" Mode="" Description="Optional, 12+ characters. Leave empty to have one generated: it appears in the container log and in sync-key.txt in the Data folder." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User that owns the data" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group that owns the data" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+</Container>

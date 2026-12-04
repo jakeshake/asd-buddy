@@ -1,7 +1,7 @@
 import { PLAY } from '../../edition';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import {
   Button,
   Card,
@@ -19,6 +19,7 @@ import {
   Screen,
   Segmented,
 } from '../../components/ui';
+import { Alert } from '../../lib/alert';
 import { hasNutrients } from '../../data/ingredients';
 import { presetFallback, SMOOTHIE_PRESETS, SmoothiePreset } from '../../data/presets';
 import { lifeStageFor, NUTRIENTS, STAGE_LABEL } from '../../data/nutrients';

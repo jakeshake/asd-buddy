@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DEFAULT_INGREDIENTS } from './data/ingredients';
@@ -6,6 +5,7 @@ import { PROTOCOL_TEMPLATES } from './data/protocols';
 import { DEFAULT_SUPPLEMENTS } from './data/supplements';
 import { toISODate, uid } from './lib/dates';
 import { runTemplate } from './lib/protocolEngine';
+import { storage } from './lib/storage';
 import {
   BowelEntry,
   CheckInEntry,
@@ -256,7 +256,7 @@ export const useStore = create<DataState & Actions & { hydrated: boolean }>()(
       // storage key kept from the original name so existing installs keep their data
       name: 'buddy-tracker-data',
       version: SCHEMA_VERSION,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => storage),
       partialize: ({ hydrated, ...rest }) => {
         const data: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(rest)) if (typeof v !== 'function') data[k] = v;

@@ -2,6 +2,7 @@ import { PLAY } from '../../edition';
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { Text } from 'react-native';
+import { useWide } from '../../lib/layout';
 import { useStore } from '../../store';
 import { colors } from '../../theme';
 
@@ -12,6 +13,7 @@ const icon = (glyph: string) =>
 
 export default function TabsLayout() {
   const accepted = useStore((s) => s.disclaimerAccepted);
+  const wide = useWide();
   if (!accepted) return <Redirect href="/welcome" />;
   return (
     <Tabs
@@ -21,7 +23,12 @@ export default function TabsLayout() {
         headerTitleStyle: { color: colors.ink },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.sub,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
+        tabBarActiveBackgroundColor: wide ? colors.primarySoft : undefined,
+        tabBarPosition: wide ? 'left' : 'bottom',
+        tabBarLabelPosition: wide ? 'beside-icon' : undefined,
+        tabBarStyle: wide
+          ? { backgroundColor: colors.card, borderRightColor: colors.line, minWidth: 210, paddingTop: 16 }
+          : { backgroundColor: colors.card, borderTopColor: colors.line },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >

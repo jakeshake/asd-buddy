@@ -6,6 +6,9 @@ import { ActivityIndicator, AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { refreshReminders } from '../lib/notifications';
 import { activeRun, useStore } from '../store';
+import { AlertHost } from '../components/AlertHost';
+import { ConnectGate } from '../components/ConnectGate';
+import { startSync } from '../lib/sync';
 import { colors } from '../theme';
 
 function useReminderRefresh() {
@@ -17,13 +20,26 @@ function useReminderRefresh() {
     };
     refresh();
     const sub = AppState.addEventListener('change', (st) => st === 'active' && refresh());
-    return () => sub.remove();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = useStore.subscribe((s, prev) => {
+      if (s.runs === prev.runs) return;
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 1500);
+    });
+    return () => {
+      sub.remove();
+      unsubscribe();
+      clearTimeout(timer);
+    };
   }, [hydrated]);
 }
 
 export default function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
   useReminderRefresh();
+  useEffect(() => {
+    if (hydrated) startSync().catch(() => {});
+  }, [hydrated]);
   if (!hydrated) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
@@ -34,6 +50,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
+      <ConnectGate>
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.bg },
@@ -66,7 +83,10 @@ export default function RootLayout() {
         <Stack.Screen name="data" options={{ title: 'Backup & export' }} />
         <Stack.Screen name="totals" options={{ title: 'Daily totals' }} />
         <Stack.Screen name="ingredient" options={{ title: 'Ingredient', presentation: 'modal' }} />
+        <Stack.Screen name="sync" options={{ title: 'Home server sync' }} />
       </Stack>
+      </ConnectGate>
+      <AlertHost />
     </SafeAreaProvider>
   );
 }

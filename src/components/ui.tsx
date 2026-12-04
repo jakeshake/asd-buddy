@@ -1,4 +1,3 @@
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import React, { ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
@@ -14,10 +13,23 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWide } from '../lib/layout';
 import { colors, radius, space } from '../theme';
 
-export function Screen({ children, scroll = true, topInset }: { children: ReactNode; scroll?: boolean; topInset?: boolean }) {
+export function Screen({
+  children,
+  scroll = true,
+  topInset,
+  broad,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  topInset?: boolean;
+  /** a dashboard that uses two columns on a computer */
+  broad?: boolean;
+}) {
   const insets = useSafeAreaInsets();
+  const wide = useWide();
   const body = (
     <View
       style={{
@@ -25,6 +37,7 @@ export function Screen({ children, scroll = true, topInset }: { children: ReactN
         paddingTop: topInset ? insets.top + space(4) : space(4),
         paddingBottom: insets.bottom + space(10),
         gap: space(3),
+        ...(wide ? { width: '100%', maxWidth: broad ? 1180 : 760, alignSelf: 'center' as const } : null),
       }}
     >
       {children}
@@ -34,6 +47,24 @@ export function Screen({ children, scroll = true, topInset }: { children: ReactN
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
     </KeyboardAvoidingView>
+  );
+}
+
+/** Two columns on a computer; on a phone the same cards simply follow one another. */
+export function Columns({ left, right }: { left: ReactNode; right: ReactNode }) {
+  if (!useWide()) {
+    return (
+      <>
+        {left}
+        {right}
+      </>
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space(3) }}>
+      <View style={{ flex: 1, gap: space(3) }}>{left}</View>
+      <View style={{ flex: 1, gap: space(3) }}>{right}</View>
+    </View>
   );
 }
 
@@ -241,56 +272,6 @@ export function Stepper({
   );
 }
 
-/** Date / time picker that works the same on iOS and Android. */
-export function DateTimeField({
-  label,
-  value,
-  onChange,
-  mode = 'datetime',
-}: {
-  label: string;
-  value: Date;
-  onChange: (d: Date) => void;
-  mode?: 'date' | 'time' | 'datetime';
-}) {
-  if (Platform.OS === 'ios') {
-    return (
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Label>{label}</Label>
-        <DateTimePicker value={value} mode={mode} display="compact" onValueChange={(_, d) => d && onChange(d)} />
-      </Row>
-    );
-  }
-  const open = (m: 'date' | 'time') =>
-    DateTimePickerAndroid.open({
-      value,
-      mode: m,
-      onValueChange: (_, d) => {
-        if (!d) return;
-        const next = new Date(value);
-        if (m === 'date') next.setFullYear(d.getFullYear(), d.getMonth(), d.getDate());
-        else next.setHours(d.getHours(), d.getMinutes(), 0, 0);
-        onChange(next);
-      },
-    });
-  return (
-    <View style={{ gap: space(1) }}>
-      <Label>{label}</Label>
-      <Row gap={2}>
-        {mode !== 'time' && <Button small kind="secondary" title={value.toLocaleDateString()} onPress={() => open('date')} />}
-        {mode !== 'date' && (
-          <Button
-            small
-            kind="secondary"
-            title={value.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
-            onPress={() => open('time')}
-          />
-        )}
-      </Row>
-    </View>
-  );
-}
-
 export function Check({
   checked,
   onPress,
@@ -418,6 +399,8 @@ export function Divider() {
   return <View style={{ height: 1, backgroundColor: colors.line, marginVertical: space(1) }} />;
 }
 
+export { DateTimeField } from './DateTimeField';
+
 export const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
@@ -488,14 +471,15 @@ export function ZoneMeter({
 
 /** Square action tile for the home screen. */
 export function Tile({ emoji, label, onPress, tint = colors.card }: { emoji: string; label: string; onPress: () => void; tint?: string }) {
+  const wide = useWide();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => ({
-        width: '23%',
-        aspectRatio: 1,
+        width: wide ? '11.6%' : '23%',
+        aspectRatio: wide ? 1.35 : 1,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: tint,

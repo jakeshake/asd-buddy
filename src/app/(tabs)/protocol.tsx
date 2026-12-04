@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, Switch, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { DoseList, PulseStrip } from '../../components/DoseList';
 import { WeightNote } from '../../components/ProtocolPlan';
-import { Button, Card, Chip, DateTimeField, H2, P, Pill, Progress, Row, Screen, Stat } from '../../components/ui';
+import { Button, Card, Chip, Columns, DateTimeField, H2, P, Pill, Progress, Row, Screen, Stat } from '../../components/ui';
 import { addDays, formatDay, formatTime12, toISODate } from '../../lib/dates';
 import { childWeight } from '../../lib/dosing';
 import { cancelProtocolReminders, ensurePermission, refreshReminders, scheduleProtocolReminders } from '../../lib/notifications';
@@ -135,133 +136,139 @@ export default function ProtocolTab() {
   };
 
   return (
-    <Screen>
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <View style={{ flex: 1 }}>
-            <H2>{template.shortName}</H2>
-            <P sub small>
-              {formatDay(run.startDate, false)} → {formatDay(endDate(template, run), false)}
-            </P>
-          </View>
-          {status.mode === 'pulse' || status.mode === 'continuous' ? <Pill text={`Week ${status.week} · ${status.phase?.label}`} /> : null}
-        </Row>
-        <Progress pct={(Math.min(Math.max(dayStatus(template, run, today).day, 0), totalDays(template)) / totalDays(template)) * 100} />
-        <Row gap={3}>
-          <Stat label="Adherence" value={`${adh.pct}%`} sub={`${adh.given}/${adh.due} doses`} />
-          <Stat label="ON days" value={String(adh.onDays)} />
-          <Stat label="OFF days" value={String(adh.offDays)} />
-        </Row>
-        {nextMilestone && (
-          <View style={{ backgroundColor: colors.accentSoft, borderRadius: 10, padding: space(3) }}>
-            <Text style={{ fontWeight: '700', color: colors.ink }}>
-              Week {nextMilestone.week}: {nextMilestone.title}
-            </Text>
-            <P small sub>
-              {nextMilestone.detail}
-            </P>
-          </View>
-        )}
-      </Card>
-
-      {due && (
-        <Card style={{ borderColor: colors.primary, borderWidth: 2 }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <H2>Next up · {formatTime12(due.time)}</H2>
-            <Pill
-              text={due.inMin > 1 ? `in ${due.inMin >= 90 ? `${Math.round(due.inMin / 6) / 10} h` : `${due.inMin} min`}` : due.inMin >= -1 ? 'now' : `${-due.inMin} min overdue`}
-              color={due.inMin < -1 ? colors.warn : colors.primary}
-              bg={due.inMin < -1 ? colors.warnSoft : colors.primarySoft}
-            />
-          </Row>
-          {due.slot.map((d) => (
-            <View key={d.id}>
-              <Text style={{ fontWeight: '600', color: colors.ink }}>
-                {d.name} — {d.resolvedAmount}
-              </Text>
-              {d.shiftNote ? <Text style={{ color: colors.warn, fontSize: 13 }}>{d.shiftNote}</Text> : null}
-              {d.instructions ? <Text style={{ color: colors.sub, fontSize: 13 }}>{d.instructions}</Text> : null}
-            </View>
-          ))}
-          <Row gap={2}>
-            <Button title="Given now ✓" onPress={() => giveSlot(due.slot.map((d) => d.id))} style={{ flex: 2 }} />
-            <Button
-              kind="secondary"
-              title="Given earlier…"
-              onPress={() => {
-                giveSlot(due.slot.map((d) => d.id));
-                startEdit(due.slot.map((d) => d.id));
-              }}
-              style={{ flex: 1.4 }}
-            />
-          </Row>
-          {due.then && (
-            <P sub small>
-              Then at {formatTime12(due.then.time)}: {due.then.items.map((d) => d.name).join(', ')}
-            </P>
-          )}
-        </Card>
-      )}
-
-      <Card>
-        <H2>Week {week}</H2>
-        <Row gap={1}>
-          {days.map((d) => {
-            const st = d.status;
-            const on = st.mode === 'pulse' ? st.isOn : st.mode === 'continuous';
-            const sel = d.date === date;
-            return (
-              <Pressable
-                key={d.date}
-                onPress={() => setDate(d.date)}
-                style={{
-                  flex: 1,
-                  alignItems: 'center',
-                  paddingVertical: 6,
-                  borderRadius: 8,
-                  backgroundColor: on ? colors.on : '#EEF0F0',
-                  borderWidth: sel ? 2 : 0,
-                  borderColor: colors.ink,
-                }}
-              >
-                <Text style={{ fontSize: 10, color: on ? '#fff' : colors.sub }}>{formatDay(d.date).slice(0, 3)}</Text>
-                <Text style={{ fontSize: 11, fontWeight: '700', color: on ? '#fff' : colors.sub }}>{st.mode === 'pulse' ? (on ? 'ON' : 'OFF') : '●'}</Text>
-                <Text style={{ fontSize: 10, color: on ? '#fff' : colors.sub }}>
-                  {d.given}/{d.due}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </Row>
-        <P sub small>
-          Doses given / due each day. Tap a day to see its checklist.
-        </P>
-      </Card>
-
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Button small kind="ghost" title="‹ Prev" onPress={() => setDate(addDays(date, -1))} />
-          <View style={{ alignItems: 'center' }}>
-            <Text style={{ fontWeight: '700', color: colors.ink }}>{date === today ? 'Today' : formatDay(date)}</Text>
-            {date !== today && (
-              <Text onPress={() => setDate(today)} style={{ color: colors.primary, fontSize: 12 }}>
-                Back to today
-              </Text>
-            )}
-          </View>
-          <Button small kind="ghost" title="Next ›" onPress={() => setDate(addDays(date, 1))} />
-        </Row>
-        <PulseStrip days={strip} />
-        {status.mode === 'notStarted' && <P sub>Protocol starts {formatDay(run.startDate)}.</P>}
-        {status.mode === 'finished' && <P sub>Protocol finished. Record your retest in Lab results.</P>}
-        {status.phase && (
+    <Screen broad>
+      <Columns
+        left={
           <>
-            <Text style={{ fontWeight: '700', color: colors.ink }}>
-              Phase {status.phase.label}: {status.phase.name}
-            </Text>
-            <P sub small>
-              {status.phase.summary}
-            </P>
+            <Card>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <View style={{ flex: 1 }}>
+                  <H2>{template.shortName}</H2>
+                  <P sub small>
+                    {formatDay(run.startDate, false)} → {formatDay(endDate(template, run), false)}
+                  </P>
+                </View>
+                {status.mode === 'pulse' || status.mode === 'continuous' ? <Pill text={`Week ${status.week} · ${status.phase?.label}`} /> : null}
+              </Row>
+              <Progress pct={(Math.min(Math.max(dayStatus(template, run, today).day, 0), totalDays(template)) / totalDays(template)) * 100} />
+              <Row gap={3}>
+                <Stat label="Adherence" value={`${adh.pct}%`} sub={`${adh.given}/${adh.due} doses`} />
+                <Stat label="ON days" value={String(adh.onDays)} />
+                <Stat label="OFF days" value={String(adh.offDays)} />
+              </Row>
+              {nextMilestone && (
+                <View style={{ backgroundColor: colors.accentSoft, borderRadius: 10, padding: space(3) }}>
+                  <Text style={{ fontWeight: '700', color: colors.ink }}>
+                    Week {nextMilestone.week}: {nextMilestone.title}
+                  </Text>
+                  <P small sub>
+                    {nextMilestone.detail}
+                  </P>
+                </View>
+              )}
+            </Card>
+
+            {due && (
+              <Card style={{ borderColor: colors.primary, borderWidth: 2 }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <H2>Next up · {formatTime12(due.time)}</H2>
+                  <Pill
+                    text={due.inMin > 1 ? `in ${due.inMin >= 90 ? `${Math.round(due.inMin / 6) / 10} h` : `${due.inMin} min`}` : due.inMin >= -1 ? 'now' : `${-due.inMin} min overdue`}
+                    color={due.inMin < -1 ? colors.warn : colors.primary}
+                    bg={due.inMin < -1 ? colors.warnSoft : colors.primarySoft}
+                  />
+                </Row>
+                {due.slot.map((d) => (
+                  <View key={d.id}>
+                    <Text style={{ fontWeight: '600', color: colors.ink }}>
+                      {d.name} — {d.resolvedAmount}
+                    </Text>
+                    {d.shiftNote ? <Text style={{ color: colors.warn, fontSize: 13 }}>{d.shiftNote}</Text> : null}
+                    {d.instructions ? <Text style={{ color: colors.sub, fontSize: 13 }}>{d.instructions}</Text> : null}
+                  </View>
+                ))}
+                <Row gap={2}>
+                  <Button title="Given now ✓" onPress={() => giveSlot(due.slot.map((d) => d.id))} style={{ flex: 2 }} />
+                  <Button
+                    kind="secondary"
+                    title="Given earlier…"
+                    onPress={() => {
+                      giveSlot(due.slot.map((d) => d.id));
+                      startEdit(due.slot.map((d) => d.id));
+                    }}
+                    style={{ flex: 1.4 }}
+                  />
+                </Row>
+                {due.then && (
+                  <P sub small>
+                    Then at {formatTime12(due.then.time)}: {due.then.items.map((d) => d.name).join(', ')}
+                  </P>
+                )}
+              </Card>
+            )}
+
+            <Card>
+              <H2>Week {week}</H2>
+              <Row gap={1}>
+                {days.map((d) => {
+                  const st = d.status;
+                  const on = st.mode === 'pulse' ? st.isOn : st.mode === 'continuous';
+                  const sel = d.date === date;
+                  return (
+                    <Pressable
+                      key={d.date}
+                      onPress={() => setDate(d.date)}
+                      style={{
+                        flex: 1,
+                        alignItems: 'center',
+                        paddingVertical: 6,
+                        borderRadius: 8,
+                        backgroundColor: on ? colors.on : '#EEF0F0',
+                        borderWidth: sel ? 2 : 0,
+                        borderColor: colors.ink,
+                      }}
+                    >
+                      <Text style={{ fontSize: 10, color: on ? '#fff' : colors.sub }}>{formatDay(d.date).slice(0, 3)}</Text>
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: on ? '#fff' : colors.sub }}>{st.mode === 'pulse' ? (on ? 'ON' : 'OFF') : '●'}</Text>
+                      <Text style={{ fontSize: 10, color: on ? '#fff' : colors.sub }}>
+                        {d.given}/{d.due}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </Row>
+              <P sub small>
+                Doses given / due each day. Tap a day to see its checklist.
+              </P>
+            </Card>
+          </>
+        }
+        right={
+          <>
+            <Card>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Button small kind="ghost" title="‹ Prev" onPress={() => setDate(addDays(date, -1))} />
+                <View style={{ alignItems: 'center' }}>
+                  <Text style={{ fontWeight: '700', color: colors.ink }}>{date === today ? 'Today' : formatDay(date)}</Text>
+                  {date !== today && (
+                    <Text onPress={() => setDate(today)} style={{ color: colors.primary, fontSize: 12 }}>
+                      Back to today
+                    </Text>
+                  )}
+                </View>
+                <Button small kind="ghost" title="Next ›" onPress={() => setDate(addDays(date, 1))} />
+              </Row>
+              <PulseStrip days={strip} />
+              {status.mode === 'notStarted' && <P sub>Protocol starts {formatDay(run.startDate)}.</P>}
+              {status.mode === 'finished' && <P sub>Protocol finished. Record your retest in Lab results.</P>}
+              {status.phase && (
+                <>
+                  <Text style={{ fontWeight: '700', color: colors.ink }}>
+                    Phase {status.phase.label}: {status.phase.name}
+                  </Text>
+                  <P sub small>
+                    {status.phase.summary}
+                  </P>
           </>
         )}
         {status.mode === 'pulse' && (
@@ -299,9 +306,10 @@ export default function ProtocolTab() {
               A reminder for each dose, following the ON/OFF schedule and your daily times.
             </P>
           </View>
-          <Switch value={run.remindersEnabled} onValueChange={toggleReminders} trackColor={{ true: colors.primary }} />
+          {Platform.OS !== 'web' && <Switch value={run.remindersEnabled} onValueChange={toggleReminders} trackColor={{ true: colors.primary }} />}
         </Row>
-        {run.remindersEnabled && (
+        {Platform.OS === 'web' && <P small>Turn reminders on in the phone app. Doses you check off here sync to it.</P>}
+        {Platform.OS !== 'web' && run.remindersEnabled && (
           <View style={{ gap: space(2) }}>
             <P sub small>
               Remind me:
@@ -339,6 +347,9 @@ export default function ProtocolTab() {
               },
             },
           ])
+        }
+      />
+          </>
         }
       />
     </Screen>

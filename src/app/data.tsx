@@ -1,11 +1,18 @@
-import { Alert } from 'react-native';
+import { Alert } from '../lib/alert';
 import { Button, Card, H2, P, Screen } from '../components/ui';
 import { exportBackup, exportCsv, pickBackup } from '../lib/backup';
 import { cancelProtocolReminders } from '../lib/notifications';
 import { initialData, useStore } from '../store';
+import { disconnect, useSync } from '../lib/sync';
 
 export default function DataScreen() {
   const s = useStore();
+  const synced = !!useSync((x) => x.config);
+  // replacing or erasing must never be copied to the server and the other devices
+  const detach = async () => {
+    if (synced) await disconnect();
+  };
+  const syncNote = synced ? ' Sync is switched off first, so the server and other devices keep their data.' : '';
   const counts = `${s.sleep.length} sleep · ${s.bowel.length} stools · ${s.vitals.length} vitals · ${s.checkIns.length} check-ins · ${s.intake.length} meals`;
   const fail = (e: unknown) => Alert.alert('Something went wrong', e instanceof Error ? e.message : String(e));
 
@@ -27,9 +34,9 @@ export default function DataScreen() {
             try {
               const data = await pickBackup();
               if (!data) return;
-              Alert.alert('Replace all data?', 'Everything in the app will be replaced by the backup.', [
+              Alert.alert('Replace all data?', `Everything in the app will be replaced by the backup.${syncNote}`, [
                 { text: 'Cancel', style: 'cancel' },
-                { text: 'Replace', style: 'destructive', onPress: () => s.replaceAll(data) },
+                { text: 'Replace', style: 'destructive', onPress: () => detach().then(() => s.replaceAll(data), fail) },
               ]);
             } catch (e) {
               fail(e);
@@ -59,14 +66,14 @@ export default function DataScreen() {
         kind="danger"
         title="Erase all data"
         onPress={() =>
-          Alert.alert('Erase everything?', 'This cannot be undone. Save a backup first if you might need it.', [
+          Alert.alert('Erase everything?', `This cannot be undone. Save a backup first if you might need it.${syncNote}`, [
             { text: 'Cancel', style: 'cancel' },
             {
               text: 'Erase',
               style: 'destructive',
               onPress: () => {
                 cancelProtocolReminders().catch(() => {});
-                s.replaceAll(initialData());
+                detach().then(() => s.replaceAll(initialData()), fail);
               },
             },
           ])

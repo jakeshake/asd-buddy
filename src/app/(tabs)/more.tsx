@@ -4,7 +4,14 @@ import { Text, View } from 'react-native';
 import { Card, P, Screen } from '../../components/ui';
 import { ageLabel } from '../../lib/dates';
 import { useStore } from '../../store';
+import { useSync } from '../../lib/sync';
 import { colors } from '../../theme';
+
+function SyncItem() {
+  const { config, error } = useSync();
+  const sub = !config ? 'Share one record between your phone and a server you host' : error ? `Not syncing: ${error}` : 'On · connected to your server';
+  return <Item emoji="🔄" title="Home server sync" sub={sub} href="/sync" />;
+}
 
 const Item = ({ emoji, title, sub, href }: { emoji: string; title: string; sub: string; href: string }) => (
   <Card onPress={() => router.push(href)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -36,6 +43,7 @@ export default function More() {
       <Item emoji="🔎" title={PLAY ? 'Log patterns' : 'Gut insights'} sub={PLAY ? 'Which logged foods and supplements line up with hard or loose stools' : 'Which foods, supplements and protocol days line up with off stools'} href="/insights" />
       <Item emoji="🧪" title="Lab results" sub={PLAY ? 'Keep a record of test results your clinician ordered' : 'Track HPHPA, 4-cresol and other OAT markers'} href="/protocol/labs" />
       {PLAY && <Item emoji="🔒" title="Privacy policy & disclaimer" sub="What the app stores (nothing leaves your phone)" href="/privacy" />}
+      {!PLAY && <SyncItem />}
       <Item emoji="💾" title="Backup & export" sub="Save a backup, move phones, export CSV" href="/data" />
       <P sub small style={{ textAlign: 'center', marginTop: 12 }}>
         {APP_NAME} is a logging tool. It is not a medical device and does not diagnose, treat, cure or prevent any condition. Always follow your child's clinician.
