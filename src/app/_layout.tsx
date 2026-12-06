@@ -8,6 +8,7 @@ import { refreshReminders } from '../lib/notifications';
 import { activeRun, useStore } from '../store';
 import { AlertHost } from '../components/AlertHost';
 import { ConnectGate } from '../components/ConnectGate';
+import { loadLook, useLook } from '../lib/look';
 import { startSync } from '../lib/sync';
 import { colors } from '../theme';
 
@@ -35,7 +36,13 @@ function useReminderRefresh() {
 }
 
 export default function RootLayout() {
-  const hydrated = useStore((s) => s.hydrated);
+  const dataReady = useStore((s) => s.hydrated);
+  const lookReady = useLook((s) => s.ready);
+  const lookId = useLook((s) => s.id);
+  const hydrated = dataReady && lookReady;
+  useEffect(() => {
+    loadLook();
+  }, []);
   useReminderRefresh();
   useEffect(() => {
     if (hydrated) startSync().catch(() => {});
@@ -48,7 +55,7 @@ export default function RootLayout() {
     );
   }
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider key={lookId}>
       <StatusBar style="dark" />
       <ConnectGate>
       <Stack
@@ -86,6 +93,7 @@ export default function RootLayout() {
         <Stack.Screen name="totals" options={{ title: 'Daily totals' }} />
         <Stack.Screen name="ingredient" options={{ title: 'Ingredient', presentation: 'modal' }} />
         <Stack.Screen name="sync" options={{ title: 'Home server sync' }} />
+        <Stack.Screen name="look" options={{ title: 'Look' }} />
       </Stack>
       </ConnectGate>
       <AlertHost />

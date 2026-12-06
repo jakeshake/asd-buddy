@@ -6,6 +6,7 @@ import { Bars, Button, Card, Chip, DateTimeField, Empty, H2, Half, Label, Number
 import { addDays, formatClock, formatDay, toISODate, uid } from '../../lib/dates';
 import { dayIntake, DEHYDRATION_SIGNS, fluidGoal } from '../../lib/hydration';
 import { useStore } from '../../store';
+import { emo } from '../../components/Icon';
 import { colors } from '../../theme';
 import { Ingredient } from '../../types';
 
@@ -33,13 +34,13 @@ export default function WaterLog() {
     });
 
   const entries = [
-    ...s.fluids.map((f) => ({ id: f.id, ts: f.ts, text: `💧 Water · ${f.oz} oz`, water: true })),
+    ...s.fluids.map((f) => ({ id: f.id, ts: f.ts, text: `${emo('💧')}Water · ${f.oz} oz`, water: true })),
     ...s.intake
       .filter((e) => e.items.some((i) => byId[i.ingredientId ?? '']?.fluidOz))
       .map((e) => ({
         id: e.id,
         ts: e.ts,
-        text: `🥛 ${e.items.filter((i) => byId[i.ingredientId ?? '']?.fluidOz).map((i) => i.name).join(', ')}`,
+        text: `${emo('🥛')}${e.items.filter((i) => byId[i.ingredientId ?? '']?.fluidOz).map((i) => i.name).join(', ')}`,
         water: false,
       })),
   ]

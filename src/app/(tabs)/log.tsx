@@ -44,7 +44,7 @@ export default function LogHub() {
         left={
           <>
             <Card>
-              <H2 right={<Button small title="+ Log" onPress={() => router.push('/log/bowel')} />}>💩 Bowel movements</H2>
+              <H2 icon="stool" iconColor={colors.gut} right={<Button small title="+ Log" onPress={() => router.push('/log/bowel')} />}>Bowel movements</H2>
               <P sub small>
                 Last 7 days: {week.count} {week.count === 1 ? 'stool' : 'stools'}
                 {week.avgBristol !== null
@@ -72,7 +72,7 @@ export default function LogHub() {
             <HydrationCard />
 
             <Card>
-              <H2 right={<Button small title="+ Log" onPress={() => router.push('/log/sleep')} />}>😴 Sleep</H2>
+              <H2 icon="sleep" iconColor={colors.sleep} right={<Button small title="+ Log" onPress={() => router.push('/log/sleep')} />}>Sleep</H2>
               <Bars
                 data={sleep7.map((d) => ({ label: label(d.date), value: d.value }))}
                 color={colors.sleep}
@@ -90,7 +90,7 @@ export default function LogHub() {
         right={
           <>
             <Card>
-              <H2 right={<Button small title="Open" onPress={() => router.push('/log/checkin')} />}>🌱 Milestones</H2>
+              <H2 icon="milestones" iconColor={colors.primary} right={<Button small title="Open" onPress={() => router.push('/log/checkin')} />}>Milestones</H2>
               <P sub small>
                 Social, language and play milestones for ages 3–4, weekly notes and a monthly review.
               </P>
@@ -101,7 +101,7 @@ export default function LogHub() {
             </Card>
 
             <Card>
-              <H2 right={<Button small title="+ Log" onPress={() => router.push('/log/vitals')} />}>❤️ Vitals</H2>
+              <H2 icon="vitals" iconColor={colors.danger} right={<Button small title="+ Log" onPress={() => router.push('/log/vitals')} />}>Vitals</H2>
               {lastVitals ? (
                 <View>
                   <P sub small>
@@ -129,7 +129,7 @@ export default function LogHub() {
             </Card>
 
             <Card>
-              <H2 right={<Button small title="+ Log" onPress={() => router.push('/log/food')} />}>🍎 Food & drinks</H2>
+              <H2 icon="food" iconColor={colors.accent} right={<Button small title="+ Log" onPress={() => router.push('/log/food')} />}>Food & drinks</H2>
               <P sub small>
                 Each food carries a gut-load score, so meals feed the gut-load meter and the trigger finder. Smoothies are logged from the
                 Smoothie tab.

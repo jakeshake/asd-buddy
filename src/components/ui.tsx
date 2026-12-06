@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWide } from '../lib/layout';
-import { colors, radius, space } from '../theme';
+import { colors, look, space, themed } from '../theme';
+import { Icon, IconName } from './Icon';
 
 export function Screen({
   children,
@@ -82,10 +83,13 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
 export function H1({ children }: { children: ReactNode }) {
   return <Text style={styles.h1}>{children}</Text>;
 }
-export function H2({ children, right }: { children: ReactNode; right?: ReactNode }) {
+export function H2({ children, right, icon, iconColor }: { children: ReactNode; right?: ReactNode; icon?: IconName; iconColor?: string }) {
   return (
     <View style={styles.rowBetween}>
-      <Text style={styles.h2}>{children}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), flexShrink: 1 }}>
+        {icon ? <Icon name={icon} size={look.icons === 'drawn' ? 20 : 17} color={iconColor ?? colors.primary} /> : null}
+        <Text style={styles.h2}>{children}</Text>
+      </View>
       {right}
     </View>
   );
@@ -401,21 +405,22 @@ export function Divider() {
 
 export { DateTimeField } from './DateTimeField';
 
-export const styles = StyleSheet.create({
+export const styles = themed(() => StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderRadius: radius,
+    borderRadius: look.radius,
+    ...(look.lift ? { shadowColor: '#1F2A2E', shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 } : null),
     padding: space(4),
     gap: space(2),
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
   },
-  h1: { fontSize: 26, fontWeight: '700', color: colors.ink },
-  h2: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  h1: { ...look.h1, color: colors.ink },
+  h2: { ...look.h2, color: colors.ink },
   p: { fontSize: 15, color: colors.ink, lineHeight: 21 },
   label: { fontSize: 13, color: colors.sub, fontWeight: '600' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  btn: { borderRadius: 12, paddingVertical: space(3), paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center' },
+  btn: { borderRadius: look.btnRadius, paddingVertical: space(3), paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center' },
   chip: {
     borderRadius: 999,
     borderWidth: 1,
@@ -436,7 +441,7 @@ export const styles = StyleSheet.create({
   },
   check: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(2) },
   box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-});
+}));
 
 /** Horizontal meter with green / amber / red zones and a filled value. */
 export function ZoneMeter({
@@ -470,8 +475,21 @@ export function ZoneMeter({
 }
 
 /** Square action tile for the home screen. */
-export function Tile({ emoji, label, onPress, tint = colors.card }: { emoji: string; label: string; onPress: () => void; tint?: string }) {
+export function Tile({
+  icon,
+  label,
+  onPress,
+  tint = colors.card,
+  iconColor = colors.primary,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  tint?: string;
+  iconColor?: string;
+}) {
   const wide = useWide();
+  const drawn = look.icons === 'drawn';
   return (
     <Pressable
       onPress={onPress}
@@ -483,15 +501,21 @@ export function Tile({ emoji, label, onPress, tint = colors.card }: { emoji: str
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: tint,
-        borderRadius: 16,
+        borderRadius: look.tileRadius,
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: colors.line,
         opacity: pressed ? 0.7 : 1,
         transform: [{ scale: pressed ? 0.97 : 1 }],
       })}
     >
-      <Text style={{ fontSize: 26 }}>{emoji}</Text>
-      <Text style={{ fontSize: 12, color: colors.ink, marginTop: 4, fontWeight: '500' }}>{label}</Text>
+      {drawn ? (
+        <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={23} color={iconColor} />
+        </View>
+      ) : (
+        <Icon name={icon} size={26} />
+      )}
+      <Text style={{ fontSize: 12, color: colors.ink, marginTop: drawn ? 6 : 4, fontWeight: '500' }}>{label}</Text>
     </Pressable>
   );
 }
