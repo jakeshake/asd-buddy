@@ -6,6 +6,7 @@ import { Button, Card, Chip, DateTimeField, Field, Label, P, Row, Screen, Segmen
 import { ConstipationFactors } from '../../components/Hydration';
 import { BRISTOL } from '../../data/labels';
 import { CONSTIPATION_SHORT, CONSTIPATION_TIPS, CONSTIPATION_TITLE } from '../../lib/bowelAlert';
+import { emo } from '../../components/Icon';
 import { uid } from '../../lib/dates';
 import { useStore } from '../../store';
 import { colors, space } from '../../theme';
@@ -68,8 +69,8 @@ export default function BowelForm() {
         onChange={setKind}
         color={colors.gut}
         options={[
-          { value: 'stool', label: '💩 Stool' },
-          { value: 'leak', label: '💨 Leak / wet fart' },
+          { value: 'stool', label: `${emo('💩')}Stool` },
+          { value: 'leak', label: `${emo('💨')}Leak / wet fart` },
         ]}
       />
       <DateTimeField label="When" value={ts} onChange={setTs} />

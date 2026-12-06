@@ -5,6 +5,7 @@ import { BRISTOL, CHECKIN_TAGS, MOODS } from '../../data/labels';
 import { exportCsv } from '../../lib/backup';
 import { formatClock, formatDay, toISODate } from '../../lib/dates';
 import { sleepHours } from '../../lib/insights';
+import { emo } from '../../components/Icon';
 import { useStore } from '../../store';
 import { colors } from '../../theme';
 
@@ -98,7 +99,7 @@ export default function History() {
           ? {
               id: x.id,
               sortKey: x.ts,
-              title: `💨 Leak · ${['trace', 'small', 'medium', 'large', 'blowout'][(x.severity ?? 2) - 1]}`,
+              title: `${emo('💨')}Leak · ${['trace', 'small', 'medium', 'large', 'blowout'][(x.severity ?? 2) - 1]}`,
               sub: `${formatDay(toISODate(new Date(x.ts)))} ${formatClock(x.ts)}${x.notes ? ' · ' + x.notes : ''}`,
               accent: colors.accent,
             }

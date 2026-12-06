@@ -31,6 +31,19 @@ without needing a home server.
 
 *Screenshots use made-up demo data.*
 
+## Two looks
+
+Pick how the app looks under **More → Look**. The choice is saved per device, so your phone and your computer can differ. Your data is the same either way.
+
+- **Toy Box** is the original: chunky, playful and bright, with emoji icons.
+- **Pebbles** is smooth, soft and calm, with drawn icons, rounder cards and a gut-score badge on every food.
+
+<p>
+  <img src="docs/screenshots/pebbles-today.png" width="170" />
+  <img src="docs/screenshots/pebbles-my-menu.png" width="170" />
+  <img src="docs/screenshots/look-picker.png" width="170" />
+</p>
+
 ## Download (Android, sideload)
 
 **[Get the latest APK from Releases](../../releases/latest)** (build 9 and newer).

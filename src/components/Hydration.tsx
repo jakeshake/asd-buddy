@@ -3,7 +3,8 @@ import { Text, View } from 'react-native';
 import { toISODate, uid } from '../lib/dates';
 import { constipationFactors, dayIntake, factorDate, fluidGoal, Level } from '../lib/hydration';
 import { useStore } from '../store';
-import { colors, space } from '../theme';
+import { colors, space, themed } from '../theme';
+import { emo } from './Icon';
 import { Button, Card, H2, P, Progress, Row } from './ui';
 
 export const WATER_SIZES = [2, 4, 6, 8];
@@ -17,7 +18,7 @@ export function WaterButtons({ at }: { at?: () => Date }) {
           key={oz}
           small
           kind="secondary"
-          title={`💧 +${oz} oz`}
+          title={`${emo('💧')}+${oz} oz`}
           onPress={() => upsert('fluids', { id: uid(), ts: (at?.() ?? new Date()).toISOString(), oz })}
         />
       ))}
@@ -45,18 +46,18 @@ export function FluidProgress({ date }: { date: string }) {
 export function HydrationCard() {
   return (
     <Card>
-      <H2 right={<Button small kind="ghost" title="Details →" onPress={() => router.push('/log/water')} />}>💧 Fluids today</H2>
+      <H2 icon="water" iconColor="#3B8EC2" right={<Button small kind="ghost" title="Details →" onPress={() => router.push('/log/water')} />}>Fluids today</H2>
       <FluidProgress date={toISODate()} />
       <WaterButtons />
     </Card>
   );
 }
 
-const MARK: Record<Level, { icon: string; color: string }> = {
+const MARK = themed((): Record<Level, { icon: string; color: string }> => ({
   flag: { icon: '▲', color: colors.warn },
   ok: { icon: '✓', color: colors.primary },
   unknown: { icon: '?', color: colors.faint },
-};
+}));
 
 /** Possible diet-related reasons for hard or infrequent stools, from the logs. */
 export function ConstipationFactors() {

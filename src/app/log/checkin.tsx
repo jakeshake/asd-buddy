@@ -6,14 +6,14 @@ import { MILESTONE_ITEM_BY_ID, MILESTONE_SECTIONS } from '../../data/milestones'
 import { formatDay, toISODate, uid } from '../../lib/dates';
 import { monthLabel, monthlyReviews, NEXT_STATE, summary, weekStart } from '../../lib/milestones';
 import { useStore } from '../../store';
-import { colors, space } from '../../theme';
+import { colors, space, themed } from '../../theme';
 import { MilestoneState } from '../../types';
 
-const GLYPH: Record<'none' | MilestoneState, { color: string; label: string }> = {
+const GLYPH = themed((): Record<'none' | MilestoneState, { color: string; label: string }> => ({
   none: { color: colors.faint, label: 'Not yet' },
   emerging: { color: colors.warn, label: 'Emerging' },
   mastered: { color: colors.primary, label: 'Mastered' },
-};
+}));
 
 /** drawn (not a font glyph) so it looks the same on every phone: empty ring / ring with dot / filled with tick */
 function StatusDot({ st }: { st: 'none' | MilestoneState }) {

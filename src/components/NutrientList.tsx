@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Contribution, fmtNum, Level, multipleLabel, NutrientRow } from '../lib/nutrition';
-import { colors, space } from '../theme';
+import { colors, space, themed } from '../theme';
 import { Label, Pill, Progress } from './ui';
 
-export const LEVEL_STYLE: Record<Level, { color: string; bg: string; text: string }> = {
+export const LEVEL_STYLE = themed((): Record<Level, { color: string; bg: string; text: string }> => ({
   none: { color: colors.faint, bg: colors.line, text: '—' },
   low: { color: colors.warn, bg: colors.warnSoft, text: 'Low' },
   partial: { color: colors.warn, bg: colors.warnSoft, text: 'Below RDA' },
@@ -15,7 +15,7 @@ export const LEVEL_STYLE: Record<Level, { color: string; bg: string; text: strin
   belowTarget: { color: colors.warn, bg: colors.warnSoft, text: 'Below target' },
   inTarget: { color: colors.primary, bg: colors.primarySoft, text: 'In target' },
   aboveTarget: { color: '#3F7AB0', bg: '#E1EDF7', text: 'Above target' },
-};
+}));
 
 const GROUPS = ['Vitamins', 'Minerals', 'Macros', 'Fats & lipids', 'Other'] as const;
 

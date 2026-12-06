@@ -21,13 +21,13 @@ import { refreshReminders } from '../../lib/notifications';
 import { dayStatus, scheduleForDate, totalDays, upcomingPattern } from '../../lib/protocolEngine';
 import { activeRun, useStore } from '../../store';
 import { SyncBanner } from '../../components/SyncBanner';
-import { colors, space } from '../../theme';
+import { colors, look, space, themed } from '../../theme';
 
-const RISK_STYLE = {
+const RISK_STYLE = themed(() => ({
   Low: { color: colors.primary, bg: colors.primarySoft, text: 'Calm' },
   Moderate: { color: colors.warn, bg: colors.warnSoft, text: 'Watch' },
   High: { color: colors.danger, bg: colors.dangerSoft, text: 'High load' },
-} as const;
+} as const));
 
 const BRISTOL_COLOR = (b: number) => (b <= 2 ? colors.warn : b >= 6 ? colors.danger : colors.primary);
 
@@ -97,7 +97,7 @@ export default function Today() {
           <P sub small>
             {formatDay(today)}
           </P>
-          <Text style={{ fontSize: 28, fontWeight: '800', color: colors.ink }}>
+          <Text style={{ fontSize: 28, fontWeight: look.icons === 'drawn' ? '600' : '800', color: colors.ink }}>
             {greeting()}
             {name ? `, ${name}` : ''}
           </Text>
@@ -122,19 +122,19 @@ export default function Today() {
       </Row>
 
       <Row wrap style={{ justifyContent: 'space-between', rowGap: space(2.5) }}>
-        <Tile emoji="💩" label="Stool" onPress={() => router.push('/log/bowel')} tint={colors.gutSoft} />
+        <Tile icon="stool" iconColor={colors.gut} label="Stool" onPress={() => router.push('/log/bowel')} tint={colors.gutSoft} />
         <Tile
-          emoji="💨"
+          icon="leak" iconColor={colors.sleep}
           label="Leak"
           onPress={() => router.push({ pathname: '/log/bowel', params: { leak: '1' } })}
           tint={colors.gutSoft}
         />
-        <Tile emoji="🍎" label="Food" onPress={() => router.push('/log/food')} tint={colors.accentSoft} />
-        <Tile emoji="🥤" label="Smoothie" onPress={repeatSmoothie} tint={colors.accentSoft} />
-        <Tile emoji="😴" label="Sleep" onPress={() => router.push('/log/sleep')} tint={colors.sleepSoft} />
-        <Tile emoji="❤️" label="Vitals" onPress={() => router.push('/log/vitals')} tint={colors.dangerSoft} />
-        <Tile emoji="🌱" label="Milestones" onPress={() => router.push('/log/checkin')} tint={colors.primarySoft} />
-        <Tile emoji="📈" label="Insights" onPress={() => router.push('/insights')} tint={colors.primarySoft} />
+        <Tile icon="food" iconColor={colors.accent} label="Food" onPress={() => router.push('/log/food')} tint={colors.accentSoft} />
+        <Tile icon="smoothie" iconColor={colors.accent} label="Smoothie" onPress={repeatSmoothie} tint={colors.accentSoft} />
+        <Tile icon="sleep" iconColor={colors.sleep} label="Sleep" onPress={() => router.push('/log/sleep')} tint={colors.sleepSoft} />
+        <Tile icon="vitals" iconColor={colors.danger} label="Vitals" onPress={() => router.push('/log/vitals')} tint={colors.dangerSoft} />
+        <Tile icon="milestones" iconColor={colors.primary} label="Milestones" onPress={() => router.push('/log/checkin')} tint={colors.primarySoft} />
+        <Tile icon="insights" iconColor={colors.primary} label="Insights" onPress={() => router.push('/insights')} tint={colors.primarySoft} />
       </Row>
 
       <SyncBanner />
@@ -356,7 +356,7 @@ function ProtocolCard({ today }: { today: string }) {
           />
         </>
       ) : (
-        <P>All done for today 🎉</P>
+        <P>All done for today{look.icons === 'emoji' ? ' 🎉' : ''}</P>
       )}
       <Button kind="secondary" small title="Full day checklist" onPress={() => router.push('/protocol')} />
     </Card>
